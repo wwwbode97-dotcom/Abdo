@@ -707,13 +707,13 @@ const valCol=p=>{const mix=(a,b,t)=>'#'+[0,1,2].map(i=>Math.round(parseInt(a.sub
 function valTgl(id){const a=A(id);if(!a)return;a.nv=!a.nv;if(!a.nv&&!a.call)a.call=ymd();pushLog((a.nv?'⏸️ إيقاف صلاحية الخط: ':'▶️ تفعيل صلاحية الخط (3 شهور): ')+a.name);render();toast(a.nv?'تم إيقاف تتبع الصلاحية':'✓ تم تفعيل تتبع الصلاحية 3 شهور')}
 function limBar(w){const row=(l,u,c)=>{if(!c)return '';const p=u/c*100,cl=limCol(p);return `<div class=lim><div class=lt><span>${l}</span><span>${limTx(u,c,cl)} (${Math.round(p)}%${limMode()=='rem'?' مستهلك':''})</span></div><div class=bar><i style="width:${Math.min(100,p)}%;background:${limStripe(p,cl)}"></i></div></div>`};
  return row('اليوم',used(w,ymd()),w.dl)+row('الشهر',used(w,ymd().slice(0,7)),w.ml)}
-function addTx(o){const pb={};[o.f,o.t].forEach(i=>{if(i&&A(i))pb[i]=A(i).bal});o.id=S.seq++;o.ts=o.ts||Date.now();o.d=o.d||ymd();o.a=o.a||0;o.b=o.b||0;o.p=o.p||0;if(o.f&&A(o.f))o.fb=r2(A(o.f).bal);if(o.t&&A(o.t))o.tb=r2(A(o.t).bal);S.tx.unshift(o);if(o.k!='set'){[o.f,o.t].forEach(i=>{if(i&&A(i))delete A(i).sv})}
+function addTx(o){const pb={};[o.f,o.t].forEach(i=>{if(i&&A(i))pb[i]=A(i).bal});o.id=S.seq++;o.uid=o.uid||(Date.now()+'_'+Math.random().toString(36).slice(2,7));o.ts=o.ts||Date.now();o.d=o.d||ymd();o.a=o.a||0;o.b=o.b||0;o.p=o.p||0;if(o.f&&A(o.f))o.fb=r2(A(o.f).bal);if(o.t&&A(o.t))o.tb=r2(A(o.t).bal);S.tx.unshift(o);if(o.k!='set'){[o.f,o.t].forEach(i=>{if(i&&A(i))delete A(i).sv})}
  if(o.f)A(o.f).bal-=o.a;if(o.t)A(o.t).bal+=o.b;if(o.f&&A(o.f))o.fa=r2(A(o.f).bal);if(o.t&&A(o.t))o.ta=r2(A(o.t).bal);
  [o.t,o.f].forEach(i=>{if(i)S.recent=[i,...S.recent.filter(x=>x!=i)].slice(0,8)});
  [o.f,o.t].forEach(i=>{const a=i&&A(i);if(a&&a.ty=='client'&&o.k!='set'&&o.k!='adj'&&(i in pb)&&r2(pb[i])!=0&&r2(a.bal)==0)autoSet(a)})}
 function delTx(id){askPin(()=>delTx2(id))}
 function revG(id){const x=S.tx.find(y=>y.id==id);if(!x)return;const gs=S.tx.filter(y=>y===x||(y.g&&y.g==x.g));gs.forEach(y=>{if(y.f&&A(y.f))A(y.f).bal+=y.a;if(y.t&&A(y.t))A(y.t).bal-=y.b;if(y.k=='sale'&&y.pid){const p=PR().find(q=>q.id==y.pid);if(p&&p.stock!=null)p.stock+=y.ret?-1:1}});S.tx=S.tx.filter(z=>!gs.includes(z));return x}
-function delTx2(id){const x0=S.tx.find(y=>y.id==id);if(!x0||!confirm('حذف العملية وعكس أثرها على الأرصدة؟\n(هتتحفظ في سلة المحذوفات '+(trD()?'لمدة '+trD()+' يوم':'بدون مدة')+')'))return;const gs=S.tx.filter(y=>y===x0||(y.g&&y.g==x0.g)).map(y=>JSON.parse(JSON.stringify(y)));revG(id);trPush(gs);render()}
+function delTx2(id){const x0=S.tx.find(y=>y.id==id);if(!x0||!confirm('حذف العملية وعكس أثرها على الأرصدة؟\n(هتتحفظ في سلة المحذوفات '+(trD()?'لمدة '+trD()+' يوم':'بدون مدة')+')'))return;const gs=S.tx.filter(y=>y===x0||(y.g&&y.g==x0.g)).map(y=>JSON.parse(JSON.stringify(y)));S.delUids=S.delUids||[];gs.forEach(y=>{const k=txKey(y);if(!S.delUids.includes(k))S.delUids.push(k)});S.delUids=S.delUids.slice(-500);revG(id);trPush(gs);render()}
 const srt=()=>S.tx.sort((p,q)=>q.ts-p.ts||q.id-p.id);
 function sheet(t,h){$('sh').innerHTML=`<div class=bk onclick="closeSh()"></div><div class=pn><div class=hd><b>${t}</b><span onclick="closeSh()">✕</span></div>${h}</div>`;$('sh').className='on'}
 function closeSh(){$('sh').className='';XON=false;AX=null;calcSync()}
@@ -992,8 +992,7 @@ function more(){const s=V.sub;
   mr(`<span id=cld>${gIc()}</span>`,'rgba(77,166,255,.16)','المزامنة','جوجل درايف — نسخ احتياطي ومزامنة',"cloudUI()")+
   mr('🗑️','rgba(232,115,115,.16)','سلة المحذوفات','استرجاع العمليات المحذوفة',"trPage()",tn||0)+
   mr('💾','rgba(76,212,138,.16)','نسخة احتياطية','تنزيل ملف JSON على جهازك',"askPin(()=>exp())")+
-  mr('♻️','rgba(43,181,189,.16)','استعادة نسخة','استيراد من ملف نسخة احتياطية',"askPin(()=>$('fi').click())")+
-  mr('🗑️','rgba(255,107,107,.16)','مسح كل البيانات','حذف جميع البيانات نهائيًا',"askPin(()=>{if(confirm('مسح كل البيانات نهائيًا؟')){localStorage.removeItem('db1');location.reload()}})",0,'var(--rd)')
+  mr('♻️','rgba(43,181,189,.16)','استعادة نسخة','استيراد من ملف نسخة احتياطية',"askPin(()=>$('fi').click())")
  )}
 function go(k){if(k=='pr'&&V.tab!='pr')return askPin(()=>{V.tab='pr';V.sub='';render();scrollTo(0,0)});V.tab=k;V.sub='';if(k=='acc')V.at='';render();scrollTo(0,0)}
 function render(){applyTy();msAuto();recalc();expAuto();save();const t=V.tab;const body0=t=='home'?home():t=='acc'?accs():t=='log'?logPg():t=='pr'?prof_():t=='rep'?reports():t=='exp'?expPg():t=='buy'?buyPg():t=='att'?attPg():more();const body=body0;
@@ -1953,6 +1952,45 @@ function gConflictUI(rb,ru,lu){return new Promise(res=>{
  $('gcfd').onclick=()=>done('down');
  $('gcfu').onclick=()=>{if(ln<rn&&!confirm('⚠️ تنبيه: نسخة هذا الجهاز ('+ln+' عملية) أقل من نسخة الدرايف ('+rn+' عملية). هل أنت متأكد من رفعها مكان الدرايف؟'))return;done('up')};
 })}
+const txKey=x=>x.uid||(x.id+'|'+x.ts+'|'+(x.a||0)+'|'+(x.b||0)+'|'+(x.f||0)+'|'+(x.t||0));
+function gSmartMerge(loc,rem){
+ const M=JSON.parse(JSON.stringify(loc));
+ const delSet=new Set([...(loc.delUids||[]),...(rem.delUids||[])]);
+ M.delUids=Array.from(delSet).slice(-500);
+ const accMap={};(M.acc||[]).forEach(a=>accMap[a.id]=a);
+ (rem.acc||[]).forEach(ra=>{if(!accMap[ra.id]){const c=JSON.parse(JSON.stringify(ra));M.acc.push(c);accMap[c.id]=c}});
+ const locMap=new Map(),usedIds=new Set();
+ M.tx=(M.tx||[]).filter(lx=>{
+  const k=txKey(lx);
+  if(delSet.has(k)){if(lx.f&&accMap[lx.f])accMap[lx.f].bal+=(lx.a||0);if(lx.t&&accMap[lx.t])accMap[lx.t].bal-=(lx.b||0);return false}
+  locMap.set(k,lx);usedIds.add(lx.id);return true;
+ });
+ M.seq=Math.max(M.seq||2,rem.seq||2)+1;
+ (rem.tx||[]).forEach(rx=>{
+  const k=txKey(rx);if(delSet.has(k))return;
+  const ex=locMap.get(k);
+  if(ex){
+   if((rx.edts||0)>(ex.edts||0)){
+    if(ex.f&&accMap[ex.f])accMap[ex.f].bal+=(ex.a||0);if(ex.t&&accMap[ex.t])accMap[ex.t].bal-=(ex.b||0);
+    Object.assign(ex,JSON.parse(JSON.stringify(rx)));
+    if(ex.f&&accMap[ex.f])accMap[ex.f].bal-=(ex.a||0);if(ex.t&&accMap[ex.t])accMap[ex.t].bal+=(ex.b||0);
+   }
+  }else{
+   const c=JSON.parse(JSON.stringify(rx));
+   if(usedIds.has(c.id))c.id=M.seq++;
+   usedIds.add(c.id);M.tx.push(c);locMap.set(k,c);
+   if(c.f&&accMap[c.f])accMap[c.f].bal-=(c.a||0);
+   if(c.t&&accMap[c.t])accMap[c.t].bal+=(c.b||0);
+  }
+ });
+ ['sett','short','att','prods','trash'].forEach(key=>{
+  const arr=M[key]||[],ids=new Set(arr.map(x=>x.id+'|'+(x.ts||x.s||x.at||0)));
+  (rem[key]||[]).forEach(item=>{const ik=item.id+'|'+(item.ts||item.s||item.at||0);if(!ids.has(ik)){arr.push(JSON.parse(JSON.stringify(item)));ids.add(ik)}});
+  M[key]=arr;
+ });
+ M.upd=Date.now();
+ return M;
+}
 async function syncCore(api){const files=await api.list(),main=files.find(f=>f.name=='ledger.json'),lu=S.upd||0,ls=GD.cfg.synced||0;
  if(!main){await gPush(api,files,null);return'up'}
  const ru=gUpd(main);if(ru==lu){GD.cfg.synced=lu;gsave();return'same'}
@@ -1963,10 +2001,12 @@ async function syncCore(api){const files=await api.list(),main=files.find(f=>f.n
   if(!rb||!rb.acc){await gPush(api,files,main);return'up'}
   if(gIsSup(rb,S)){await gPull(api,main,rb);return'down'}
   if(gIsSup(S,rb)){await gPush(api,files,main,rbTxt);return'up'}
-  const ch=await gConflictUI(rb,ru,lu);
-  if(ch=='down'){await gPull(api,main,rb);return'down'}
-  if(ch=='up'){await gPush(api,files,main,rbTxt);return'up'}
-  return'cancel';
+  locSavePrev(S);
+  S=gSmartMerge(S,rb);
+  S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});
+  LASTJ='';save();render();
+  await gPush(api,files,main,rbTxt);
+  return'up';
  }
  if(ru>ls){await gPull(api,main);return'down'}
  if(changed){await gPush(api,files,main);return'up'}
