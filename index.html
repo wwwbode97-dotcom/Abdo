@@ -400,7 +400,7 @@ table.sdt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 <input id="gcid0" placeholder="Google Client ID (xxxx.apps.googleusercontent.com)" style="display:none">
 <button onclick="gateLogin()"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>تسجيل الدخول بحساب جوجل</button>
 <small id="gerr" class="er"></small><small>الكود فقط على GitHub — مفيش أي بيانات بتترفع عليه.</small></div>
-<div id="lk"><div class="gl">☁️</div><p id="lkm"></p><button id="lkb" onclick="GD.fromTap=1;gSync(true)">🔄 حاول تاني</button></div>
+<div id="lk" onclick="GD.fromTap=1;gSync(true)"><div class="gl">☁️</div><p id="lkm"></p><button id="lkb">🔄 حاول تاني</button></div>
 <div id="app"></div>
 <div id="sh"></div>
 <div id="cp"></div>
@@ -2016,11 +2016,11 @@ async function syncCore(api){const files=await api.list(),main=files.find(f=>f.n
  if(ru>ls){await gPull(api,main);return'down'}
  if(changed){await gPush(api,files,main);return'up'}
  return'same'}
-async function gSync(manual){if(!GD.cfg.cid||!GD.cfg.conn||GD.busy)return;if(!navigator.onLine){gSet('err');lkSet(true,'مفيش نت. الدفتر مقفول لحد ما النت يرجع عشان مفيش حاجة تتسجل من غير مزامنة.');return}GD.busy=1;gSet('sync');
- try{await gTok(manual);let r;for(let i=0;;i++){try{r=await syncCore(API);break}catch(e){if(String(e&&e.message)=='stale'&&i<3)continue;throw e}}if(r=='cancel'){gSet('auth');lkSet(true,'المزامنة اتلغت. اضغط حاول تاني.');if(manual)toast('تم الإغلاق بدون أي تغيير');return}GD.cfg.last=Date.now();gsave();gSet('ok');lkSet(false);if(manual)toast(r=='up'?'✓ تم رفع النسخة':r=='down'?'✓ تم تحميل نسخة الدرايف':'✓ كل شيء متزامن')}
- catch(e){const m=String(e&&e.message||e);lkSet(true,m=='auth'||/popup/.test(m)?'محتاج تأكيد الدخول لجوجل. اضغط حاول تاني.':'تعذرت المزامنة مع الدرايف ('+m.slice(0,40)+'). اضغط حاول تاني.');if(m=='auth'){gSet('auth');gArm()}else if(/popup/.test(m)){gSet('auth');GD.noArm=Date.now()+180000;if(!GD.fromTap&&manual)toast('اسمح بالنوافذ المنبثقة للموقع ثم اضغط ☁️ تاني')}else{gSet('err');if(manual&&!GD.fromTap)toast('تعذرت المزامنة: '+m.slice(0,60))}}finally{GD.busy=0;GD.fromTap=0}}
+async function gSync(manual){if(!GD.cfg.cid||!GD.cfg.conn)return;if(GD.busy){GD.again=1;return}if(!navigator.onLine){gSet('err');lkSet(true,'مفيش نت. الدفتر مقفول لحد ما النت يرجع عشان مفيش حاجة تتسجل من غير مزامنة.');return}GD.busy=1;gSet('sync');
+ try{try{await gTok(manual)}catch(e){if(String(e&&e.message)=='auth'&&!manual&&Date.now()-(GD.silentAt||0)>60000){GD.silentAt=Date.now();await gTok(true)}else throw e}let r;for(let i=0;;i++){try{r=await syncCore(API);break}catch(e){if(String(e&&e.message)=='stale'&&i<3)continue;throw e}}if(r=='cancel'){gSet('auth');lkSet(true,'المزامنة اتلغت. اضغط حاول تاني.');if(manual)toast('تم الإغلاق بدون أي تغيير');return}GD.cfg.last=Date.now();gsave();gSet('ok');lkSet(false);if(manual)toast(r=='up'?'✓ تم رفع النسخة':r=='down'?'✓ تم تحميل نسخة الدرايف':'✓ كل شيء متزامن')}
+ catch(e){const m=String(e&&e.message||e);lkSet(true,m=='auth'||/popup/.test(m)?'محتاج دخول جوجل (مرة واحدة). اضغط في أي مكان.':'تعذرت المزامنة مع الدرايف ('+m.slice(0,40)+'). اضغط حاول تاني.');if(m=='auth'){gSet('auth');gArm()}else if(/popup/.test(m)){gSet('auth');GD.noArm=Date.now()+180000;if(!GD.fromTap&&manual)toast('اسمح بالنوافذ المنبثقة للموقع ثم اضغط ☁️ تاني')}else{gSet('err');if(manual&&!GD.fromTap)toast('تعذرت المزامنة: '+m.slice(0,60))}}finally{GD.busy=0;GD.fromTap=0;if(GD.again){GD.again=0;setTimeout(()=>gSync(false),300)}}}
 function gArm(){if(GD.armed||Date.now()<(GD.noArm||0))return;GD.armed=1;document.addEventListener('click',()=>{GD.armed=0;GD.fromTap=1;gSync(true)},{once:true,capture:true})}
-function cloudDirty(){if(!GD.cfg.conn)return;clearTimeout(GD.t);GD.t=setTimeout(()=>gSync(false),4000)}
+function cloudDirty(){if(!GD.cfg.conn)return;clearTimeout(GD.t);GD.t=setTimeout(()=>gSync(false),700)}
 async function gConnect(){const v=($('gcid')||{}).value;if(v)GD.cfg.cid=v.trim();if(!GD.cfg.cid)return toast('اكتب الـ Client ID أولًا');gsave();
  try{await gTok(true,'select_account');GD.cfg.conn=1;gsave();closeSh();await gSync(true)}catch(e){toast('تعذر تسجيل الدخول: '+(e.message||e).toString().slice(0,60))}}
 function gDisc(){if(!confirm('إلغاء الربط؟ البيانات المحلية والنسخ على الدرايف تفضل زي ما هي.'))return;try{if(GD.tok&&window.google)google.accounts.oauth2.revoke(GD.tok)}catch(e){}GD.tok=null;GD.cfg.conn=0;gsave();gSet('off');closeSh();toast('تم إلغاء الربط');gateShow()}
