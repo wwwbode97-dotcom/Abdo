@@ -332,7 +332,7 @@ nav img,.nvp img{width:26px;height:26px;border-radius:7px;object-fit:cover}
 </style>
 <style>/* بوابة الدخول */
 #gate{position:fixed;inset:0;z-index:99999;background:#0b0f10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;color:#e8f0ef}
-#gate.on{display:flex}#lk{position:fixed;inset:0;z-index:99998;background:#0b0f10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;color:#e8f0ef}#lk.on{display:flex}#lk .gl{font-size:56px}#lk p{margin:0;color:#93a7a6;font-size:15px;max-width:320px;line-height:1.7}#lk button{width:100%;max-width:320px;height:50px;border:0;border-radius:16px;background:#fff;color:#1f1f1f;font-family:inherit;font-size:16px;font-weight:700}#gate .gl{font-size:64px}#gate h1{margin:0;font-size:26px}#gate p{margin:0;color:#93a7a6;font-size:14px;max-width:320px;line-height:1.7}
+#gate.on{display:flex}#lk{position:fixed;inset:0;z-index:99998;background:#0b0f10;display:none;opacity:0;transition:opacity .25s;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;color:#e8f0ef}#lk.on{display:flex}#lk.vis{opacity:1}#lk .gl{font-size:56px}#lk p{margin:0;color:#93a7a6;font-size:15px;max-width:320px;line-height:1.7}#lk button{width:100%;max-width:320px;height:50px;border:0;border-radius:16px;background:#fff;color:#1f1f1f;font-family:inherit;font-size:16px;font-weight:700}#gate .gl{font-size:64px}#gate h1{margin:0;font-size:26px}#gate p{margin:0;color:#93a7a6;font-size:14px;max-width:320px;line-height:1.7}
 #gate button{width:100%;max-width:320px;height:54px;border:0;border-radius:16px;background:#fff;color:#1f1f1f;font-family:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
 #gate input{width:100%;max-width:320px;height:46px;border-radius:12px;border:1px solid #2d3a3d;background:#151b1d;color:#e8f0ef;padding:0 12px;direction:ltr;font-size:13px}
 #gate small{color:#93a7a6;font-size:12px;max-width:320px}#gate .er{color:#ff6b6b}
@@ -1884,7 +1884,7 @@ function parseSms(raw){const txt=String(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥
 <script>
 /* ===== Google Drive sync (appDataFolder) + PWA ===== */
 const GD={cfg:(()=>{try{return JSON.parse(localStorage.getItem('gd')||'{}')}catch(e){return{}}})(),tok:null,exp:0,busy:0,t:null,armed:0};
-const gsave=()=>{try{localStorage.setItem('gd',JSON.stringify(GD.cfg))}catch(e){}};
+const gsave=()=>{try{localStorage.setItem('gd',JSON.stringify(GD.cfg))}catch(e){}};try{const _t=JSON.parse(localStorage.getItem('gdt')||'null');if(_t&&_t.e>Date.now()+120000){GD.tok=_t.t;GD.exp=_t.e}}catch(e){}
 function gSet(s){GST=s;const e=$('cld');if(e)e.textContent=gIc()}
 const gH=()=>({Authorization:'Bearer '+GD.tok});
 try{const _p=localStorage.getItem('db_prev'),_r=localStorage.getItem('db_rescue');if(_p){const dp=JSON.parse(_p),dr=_r?JSON.parse(_r):null;if(!dr||((dp.tx||[]).length>=(dr.tx||[]).length))localStorage.setItem('db_rescue',_p)}}catch(e){}
@@ -1905,8 +1905,8 @@ function gTok(interactive,prompt){return new Promise(async(ok,no)=>{if(GD.tok&&D
    const oh=(OWNER_HASH||'').trim().toLowerCase(),bad=(oh&&(await gHash(em))!==oh)||(!oh&&GD.cfg.owner&&em!==GD.cfg.owner.toLowerCase());
    if(bad){try{google.accounts.oauth2.revoke(r.access_token)}catch(e){}GD.tok=null;GD.cfg.conn=0;gsave();return no(new Error('هذا الحساب غير مصرح له بالدخول'))}
    GD.cfg.owner=GD.cfg.owner||em;GD.cfg.hint=em}catch(e){if(OWNER_HASH||GD.cfg.owner){try{google.accounts.oauth2.revoke(r.access_token)}catch(_){}return no(e)}}
-  GD.tok=r.access_token;GD.exp=Date.now()+(r.expires_in||3600)*1e3;GD.cfg.conn=1;gsave();ok(GD.tok)},error_callback:e=>no(new Error((e&&e.type)||'popup'))});c.requestAccessToken(GD.cfg.hint&&!prompt?{prompt:'',hint:GD.cfg.hint}:{prompt:prompt||''})}catch(e){no(e)}})}
-function lkSet(on,msg){const e=document.getElementById('lk');if(!e)return;if(on&&!(location.protocol=='https:'&&GD.cfg.conn))return;e.classList.toggle('on',!!on);if(on){const m=document.getElementById('lkm');if(m)m.textContent=msg||'جاري التحقق من الدرايف...'}}
+  GD.tok=r.access_token;GD.exp=Date.now()+(r.expires_in||3600)*1e3;GD.cfg.conn=1;try{localStorage.setItem('gdt',JSON.stringify({t:GD.tok,e:GD.exp}))}catch(_){}gsave();ok(GD.tok)},error_callback:e=>no(new Error((e&&e.type)||'popup'))});c.requestAccessToken(GD.cfg.hint&&!prompt?{prompt:'',hint:GD.cfg.hint}:{prompt:prompt||''})}catch(e){no(e)}})}
+function lkSet(on,msg){const e=document.getElementById('lk');if(!e)return;if(on&&!(location.protocol=='https:'&&GD.cfg.conn))return;clearTimeout(GD.lkT);if(!on){e.classList.remove('on','vis');return}e.classList.add('on');if(msg){const m=document.getElementById('lkm');if(m)m.textContent=msg;e.classList.add('vis')}else if(!e.classList.contains('vis')){const m=document.getElementById('lkm');if(m)m.textContent='جاري التحقق من الدرايف...';GD.lkT=setTimeout(()=>e.classList.add('vis'),1500)}}
 const gUpd=f=>+((f.appProperties||{}).upd||0);
 async function gVersions(api,files,body,upd){const vs=files.filter(f=>f.name.startsWith('v-')).sort((a,b)=>b.modifiedTime.localeCompare(a.modifiedTime));
  if(!vs[0]||Date.now()-new Date(vs[0].modifiedTime).getTime()>6*36e5){await api.put('v-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json',body,upd,0)}
@@ -2023,7 +2023,7 @@ function gArm(){if(GD.armed||Date.now()<(GD.noArm||0))return;GD.armed=1;document
 function cloudDirty(){if(!GD.cfg.conn)return;clearTimeout(GD.t);GD.t=setTimeout(()=>gSync(false),700)}
 async function gConnect(){const v=($('gcid')||{}).value;if(v)GD.cfg.cid=v.trim();if(!GD.cfg.cid)return toast('اكتب الـ Client ID أولًا');gsave();
  try{await gTok(true,'select_account');GD.cfg.conn=1;gsave();closeSh();await gSync(true)}catch(e){toast('تعذر تسجيل الدخول: '+(e.message||e).toString().slice(0,60))}}
-function gDisc(){if(!confirm('إلغاء الربط؟ البيانات المحلية والنسخ على الدرايف تفضل زي ما هي.'))return;try{if(GD.tok&&window.google)google.accounts.oauth2.revoke(GD.tok)}catch(e){}GD.tok=null;GD.cfg.conn=0;gsave();gSet('off');closeSh();toast('تم إلغاء الربط');gateShow()}
+function gDisc(){if(!confirm('إلغاء الربط؟ البيانات المحلية والنسخ على الدرايف تفضل زي ما هي.'))return;try{localStorage.removeItem('gdt')}catch(e){}try{if(GD.tok&&window.google)google.accounts.oauth2.revoke(GD.tok)}catch(e){}GD.tok=null;GD.cfg.conn=0;gsave();gSet('off');closeSh();toast('تم إلغاء الربط');gateShow()}
 function locBkInfo(k){try{const raw=localStorage.getItem(k);if(!raw)return null;const d=JSON.parse(raw);if(!d||!d.acc)return null;const tx=d.tx||[],last=tx[0];return{k,n:tx.length,upd:d.upd?new Date(d.upd).toLocaleString('ar-EG',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—',last:last?(last.d+' • '+hm(last.ts)+' ('+fmt(last.a||last.b||0)+' ج)'):'لا توجد عمليات'}}catch(e){return null}}
 function locBkHtml(){const L=['db_prev','db_rescue'].map(locBkInfo).filter(Boolean),seen=new Set(),U=L.filter(x=>{const sig=x.n+'|'+x.last;if(seen.has(sig))return false;seen.add(sig);return true});
  if(!U.length)return '';
