@@ -2183,25 +2183,32 @@ let FLC=null;function flStats(){if(!FLC||FLC.n!=S.tx.length){let fi=null,fo=null
 const isVF=a=>/فودافون|vodafone/i.test(String(a.name||''));
 function fillAff(F,a,M){if(!isCl(F)||!isW(a)||!supDaily(F))return[0,'',false];const fl=flStats();if(a.id!=fl.fi)return[0,'',false];const af=a.bal+M;if(af<=50000)return[45,'بتتعبّى (لحد 50 ألف)',false];if(af<=60000)return[18,'بتتعبّى (فوق 50 ألف)',true];return[-30,'هتعدي 60 ألف',true]}
 function drainAff(T,a,M){if(!isCl(T)||!isW(a))return[0,'',false];const fl=flStats();let s=0,r='',w=false;if(a.bal>=M){if(isVF(a)&&a.bal>=20000){s+=25;r='فودافون رصيدها كبير'}if(a.id==fl.fo){s+=40;r=r?r+' • بتسحب منها':'بتسحب منها لحد ما تخلص'}}else if(a.id==fl.fo&&a.bal>0){s+=8;r='باقي '+fmt(a.bal)+' (تخلص وبعدها غيرها)'}return[s,r,w]}
-function stripList(w){const am=$('am'),F=A(+$('f').value),T=A(+$('t').value);if(!(w=='t'?F:T))return null;const M=+am.value||0;const wl=x=>isW(x)||isM(x),O=w=='t'?F:T;const L0=(w=='t'?toList(F,M):fromGen(T,M)).filter(o=>!(isCl(O)&&isCl(o.a))&&!(wl(O)&&wl(o.a)));const fv=favGet('t'),fl=fv.map(i=>L0.find(o=>o.a.id==i)).filter(Boolean);return fl.concat(L0.filter(o=>!fl.includes(o))).slice(0,8)}
+function stripList(w){const am=$('am'),F=A(+$('f').value),T=A(+$('t').value);if(!(w=='t'?F:T))return null;const M=+am.value||0;const wl=x=>isW(x)||isM(x),O=w=='t'?F:T;const L0=(w=='t'?toList(F,M):fromGen(T,M)).filter(o=>o.a.id!=O.id&&!(isCl(O)&&isCl(o.a))&&!(wl(O)&&wl(o.a))&&!(O.ty=='drawer'&&o.a.ty=='drawer'));const fv=favGet('t'),fl=fv.map(i=>L0.find(o=>o.a.id==i)).filter(Boolean);return fl.concat(L0.filter(o=>!fl.includes(o))).slice(0,8)}
 const ch0=chipsHtml;chipsHtml=function(w,q){try{if(q||!XON||XK!='t'||EID||!$('f')||!$('t')||!$('am'))return ch0(w,q);const L=stripList(w);if(!L||!L.length)return ch0(w,q);
- return `<div class=chips>${L.map(o=>`<span onclick="pick('${w}',${o.a.id})"${o.warn?' style="border-color:rgba(255,190,80,.6)"':''}>${ico(o.a,1)} ${esc(o.a.name)}<br><small style="color:${o.warn?'#ffbe50':'var(--mu)'};font-size:11px">${o.warn?'⚠️ ':''}${esc(['رصيد '+fmt(o.a.bal)].concat(smN(o.rs)).slice(0,3).join(' • '))}</small> <i style="font-style:normal;margin-right:4px" onclick="event.stopPropagation();favTog('t',${o.a.id},'${w}')">${isFav('t',o.a.id)?'❤️':'🤍'}</i></span>`).join('')}</div>`}catch(e){return ch0(w,q)}};
+ return `<div class=chips>${L.map(o=>`<span onclick="pick('${w}',${o.a.id})"${o.warn?' style="border-color:rgba(255,190,80,.6)"':''}>${ico(o.a,1)} ${esc(o.a.name)}<br><small style="color:${o.warn?'#ffbe50':'var(--mu)'};font-size:11px">${o.warn?'⚠️ ':''}${esc(['رصيد '+fmt(o.a.bal)].concat(smN(o.rs)).slice(0,3).join(' • '))}</small> <i style="font-style:normal;margin-right:4px" onclick="event.stopPropagation();favTog('t',${o.a.id},'${w}')">${isFav('t',o.a.id)?'❤️':'🤍'}</i></span>`).join('')}</div>`}catch(e){window.SME=String(e&&e.message||e);return ch0(w,q)}};
 window.smR=function(){try{if(!XON||XK!='t'||EID||!$('f')||!$('t')||!$('am'))return;const r=document.querySelector('.d3r');if(!r)return;let box=$('smx');if(!box){box=document.createElement('div');box.id='smx';box.style.cssText='margin:6px 0 2px';r.parentNode.insertBefore(box,r.nextSibling)}
  const am=$('am');if(!am._sm){am._sm=1;am.addEventListener('input',smR)}
  const M=+am.value||0,F=A(+$('f').value);let h='';
  if(F&&!isCl(F)&&!F.neg&&M>0&&F.bal<M)h+=`<div style="color:#ffbe50;font-size:13px;margin-bottom:4px">⚠️ رصيد ${esc(F.name)} (${fmt(F.bal)}) أقل من المبلغ</div>`;
  const T=A(+$('t').value);if(F&&T&&(isW(F)||isM(F))&&(isW(T)||isM(T)))h+=`<div style="color:#ffbe50;font-size:13px;margin-bottom:4px">⚠️ تحويل من محفظة إلى محفظة</div>`;if(F&&T&&isCl(F)&&isCl(T))h+=`<div style="color:#ffbe50;font-size:13px;margin-bottom:4px">⚠️ حساب مورد لمورد في نفس العملية</div>`;
- box.innerHTML=h;
+ if(F&&T&&F.ty=='drawer'&&T.ty=='drawer')h+=`<div style="color:#ffbe50;font-size:13px;margin-bottom:4px">⚠️ درج لدرج</div>`;if(window.SME)h+=`<div style="color:#ffbe50;font-size:12px">⚠️ الاقتراحات الذكية وقفت: ${esc(window.SME)}</div>`;box.innerHTML=h;
  ['f','t'].forEach(w=>{const sel=$(w),b=sel&&sel.closest('.fc');if(!b)return;const si=b.querySelector('input[type=search]');if(si&&si.value.trim())return;const ch=b.querySelector('.chips');if(!ch)return;const sl=ch.scrollLeft,n=chipsHtml(w,'');if(ch.outerHTML!==n){ch.outerHTML=n;const c2=b.querySelector('.chips');if(c2)c2.scrollLeft=sl}})}catch(e){}};
 window.smPick=function(side,id){const e=$(side);if(!e)return;e.value=id;chg();if(window.d3U)d3U();smR()};
 const c0=chg;chg=function(){const r=c0.apply(this,arguments);smR();return r};
-/* v22: لو الطرفين موردين، يتبدل الطرف اللي ما اخترتوش بنفسك بس */
-let PFT=null,MAN={f:false,t:false};const c1=chg;chg=function(){try{if(!QX&&XON&&XK=='t'&&!EID&&$('f')&&$('t')&&PFT){const fi=+$('f').value,ti=+$('t').value,F=A(fi),T=A(ti),chF=PFT.f!=fi,chT=PFT.t!=ti;
- if(chF&&!PFT.auto)MAN.f=true;if(chT&&!PFT.auto)MAN.t=true;
- if(F&&T&&isCl(F)&&isCl(T)&&(chF||chT)&&!(chF&&chT)){const w=chF?'t':'f';if(!MAN[w]){const M=+$('am').value||0,l=(w=='t'?toList(F,M):fromGen(T,M)).filter(o=>!isCl(o.a));if(l.length){PAUTO=1;$(w).innerHTML=opts(l[0].a.id,'',w);toast('تم تبديل '+(w=='t'?'إلى':'من')+' إلى '+l[0].a.name+' (مورد لمورد)')}}}
- }}catch(e){}const r=c1.apply(this,arguments);try{if($('f')&&$('t')){PFT={f:+$('f').value,t:+$('t').value,auto:0};PAUTO=0}}catch(e){}return r};
-var PAUTO=0;
-const xd0=xferD3;xferD3=function(k,f,t,pre){const r=xd0.apply(this,arguments);try{MAN={f:!!f,t:!!t};PFT={f:+$('f').value,t:+$('t').value,auto:0}}catch(e){}return r};
+/* v25: الطرفين ما يكونوش نفس النوع (درج/درج، محفظة/محفظة، مورد/مورد، نفس الحساب). يتبدل الطرف التلقائي بس، واللي اخترته بنفسك مايتغيرش */
+let PFT=null,MAN={f:false,t:false},AUTOAPPLY=true;
+const sameKind=(a,b)=>!!a&&!!b&&(a.id==b.id||(a.ty=='drawer'&&b.ty=='drawer')||((isW(a)||isM(a))&&(isW(b)||isM(b)))||(isCl(a)&&isCl(b)));
+function setSide(w,id,why){PFT=PFT||{f:+$('f').value,t:+$('t').value};PFT.auto=1;$(w).innerHTML=opts(id,'',w);if(why)toast(why)}
+function fixPair(quiet){try{if(QX||!XON||XK!='t'||EID||!$('f')||!$('t'))return false;const F=A(+$('f').value),T=A(+$('t').value);if(!F||!T||!sameKind(F,T))return false;
+ const w=(!MAN.t&&(MAN.f||true))?(MAN.t?'f':'t'):(!MAN.f?'f':null);const w2=!MAN.t?'t':(!MAN.f?'f':null);if(!w2)return false;
+ const l=stripList(w2);if(!l||!l.length)return false;const o=l.find(x=>!sameKind(x.a,w2=='t'?F:T));if(!o)return false;
+ setSide(w2,o.a.id,quiet?'':'تم تبديل '+(w2=='t'?'إلى':'من')+' إلى '+o.a.name+' (نفس النوع على الطرفين)');return true}catch(e){return false}}
+const c1=chg;chg=function(){try{if(!QX&&XON&&XK=='t'&&!EID&&$('f')&&$('t')&&PFT){const fi=+$('f').value,ti=+$('t').value;
+ if(PFT.f!=fi&&!PFT.auto)MAN.f=true;if(PFT.t!=ti&&!PFT.auto)MAN.t=true;fixPair(false)}}catch(e){}const r=c1.apply(this,arguments);try{if($('f')&&$('t')){PFT={f:+$('f').value,t:+$('t').value,auto:0}}}catch(e){}return r};
+let AAT=0;function autoApply(){try{if(!AUTOAPPLY||QX||!XON||XK!='t'||EID||!$('f')||!$('t'))return;const M=+$('am').value||0;if(M<=0)return;let ch=[];
+ ['t','f'].forEach(w=>{if(MAN[w])return;const l=stripList(w);if(!l||!l.length)return;const top=l[0].a.id;if(top!=+$(w).value){setSide(w,top,'');ch.push(A(top).name)}});
+ if(ch.length){chg();toast('اقتراح حسب المبلغ: '+ch.join(' ، '))}}catch(e){}}
+const xd0=xferD3;xferD3=function(k,f,t,pre){window.SME='';const r=xd0.apply(this,arguments);try{MAN={f:!!f,t:!!t};PFT={f:+$('f').value,t:+$('t').value,auto:0};if(!EID&&k=='t'){if(fixPair(true))chg();const am=$('am');if(am&&!am._aa){am._aa=1;am.addEventListener('input',()=>{clearTimeout(AAT);AAT=setTimeout(autoApply,500)})}}}catch(e){}return r};
 
 
 /* ----- الاستلام / التحويل لعميل (الشاشة السريعة): ترتيب شريط الحسابات ----- */
