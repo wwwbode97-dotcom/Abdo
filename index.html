@@ -2225,23 +2225,27 @@ let qT=0;const ca0=calc;calc=function(){const r=ca0.apply(this,arguments);if(QX)
 })();
 </script>
 
-<style>/* ===== تطوير صفحة التحويل: آخر 4 أرقام + سحب جانبي بمربعات كبيرة + فلاتر سريعة + فرامل أمان ===== */
-.d3c{cursor:pointer;position:relative;transition:border-color .18s,box-shadow .18s,background .18s;padding:10px 8px!important;min-height:132px!important;justify-content:center}
+<style>/* ===== تطوير صفحة التحويل: رقم المحفظة كامل + سحب جانبي بمربعات كبيرة + فلاتر ديناميكية وترتيب ===== */
+.d3c{cursor:pointer;position:relative;transition:border-color .18s,box-shadow .18s,background .18s;padding:10px 6px!important;min-height:132px!important;justify-content:center}
 .d3c.act{border-color:var(--p)!important;box-shadow:0 0 0 2px rgba(43,181,189,.35);background:#122529!important}
 .d3c .d3l{display:flex;align-items:center;justify-content:center;gap:4px}
-.d3last{display:inline-block;direction:ltr;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:800;letter-spacing:.6px;padding:2px 8px;border-radius:8px;background:#ffffff14;color:#fff;margin-top:2px}
+.d3last{display:inline-flex;align-items:baseline;justify-content:center;direction:ltr;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 7px;border-radius:8px;background:#ffffff14;margin-top:2px;max-width:100%;overflow:hidden;white-space:nowrap}
+.d3pre{font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.2px}
+.d3l4{font-size:16.5px;font-weight:900;color:#fff;letter-spacing:.6px}
 .d3bal{font-size:12.5px;color:var(--mu);direction:ltr;font-weight:700}
 .d3p{background:#11181b;border:1.5px solid var(--ln);border-radius:18px;padding:10px;margin:0 0 12px}
 #d3pf{border-color:rgba(255,107,107,.5)}#d3pt{border-color:rgba(76,212,138,.5)}
-.d3ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13.5px;font-weight:800}
-.d3ph span{color:var(--mu);padding:2px 8px;font-size:16px;cursor:pointer}
+.d3ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13.5px;font-weight:800}
+.d3ph-acts{display:flex;align-items:center;gap:6px}
+.d3ph-btn{background:var(--cd2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:3px 9px;font-size:12.5px;font-weight:700;cursor:pointer}
+.d3ph-x{color:var(--mu);padding:2px 8px;font-size:16px;cursor:pointer}
 .d3srch{width:100%;height:42px;padding:0 12px!important;margin-bottom:8px;border-radius:12px!important;font-size:14.5px!important;background:#0b0f10!important}
 .d3flt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:6px;-webkit-overflow-scrolling:touch}.d3flt::-webkit-scrollbar{display:none}
 .d3flt b{flex:none;font-size:13px;font-weight:700;padding:6px 12px;border-radius:16px;background:var(--cd2);color:var(--mu);border:1px solid transparent;cursor:pointer;white-space:nowrap}
 .d3flt b.on{background:var(--p);color:#04181a;border-color:var(--p)}
 .d3cards{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
 .d3cards::-webkit-scrollbar{height:4px}.d3cards::-webkit-scrollbar-thumb{background:#2d3a3d;border-radius:4px}
-.d3card{flex:0 0 158px;scroll-snap-align:start;background:#151b1d;border:1.5px solid #2a3639;border-top:4px solid var(--bc,var(--p));border-radius:16px;padding:10px 10px 9px;display:flex;flex-direction:column;gap:5px;cursor:pointer;text-align:right;transition:transform .12s,border-color .15s,background .15s}
+.d3card{flex:0 0 172px;scroll-snap-align:start;background:#151b1d;border:1.5px solid #2a3639;border-top:4px solid var(--bc,var(--p));border-radius:16px;padding:10px 10px 9px;display:flex;flex-direction:column;gap:5px;cursor:pointer;text-align:right;transition:transform .12s,border-color .15s,background .15s}
 .d3card:active{transform:scale(.97)}
 .d3card.sel{border-color:var(--p);background:#102a2e;box-shadow:0 0 0 1.5px rgba(43,181,189,.4)}
 .d3card.warn{border-color:rgba(255,190,80,.75)}
@@ -2249,67 +2253,125 @@ let qT=0;const ca0=calc;calc=function(){const r=ca0.apply(this,arguments);if(QX)
 .d3ct .si{margin:0;font-size:22px}.d3ct .si img{width:30px;height:30px;border-radius:50%;object-fit:cover}
 .d3fv{font-style:normal;font-size:18px;padding:2px 4px;line-height:1}
 .d3cn{font-size:15px;font-weight:900;color:#fff;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:19px}
-.d3cno{display:inline-block;align-self:flex-start;direction:ltr;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px;font-weight:900;letter-spacing:.7px;padding:2px 8px;border-radius:8px;background:#ffffff18;color:#fff}
+.d3cno{display:inline-flex;align-items:baseline;align-self:flex-start;direction:ltr;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 7px;border-radius:8px;background:#ffffff18;max-width:100%;overflow:hidden;white-space:nowrap}
 .d3ckd{font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .d3cbal{font-size:13.5px;font-weight:800;direction:ltr;text-align:right;color:var(--tx)}
 .d3chint{font-size:11.5px;line-height:1.35;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .d3chint.w{color:#ffbe50;font-weight:700}
-.d3sb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;text-align:right}
-.d3sbb{border-radius:12px;padding:7px 9px;border:1px solid;min-width:0}
-.d3sbb.r{background:rgba(255,107,107,.12);border-color:rgba(255,107,107,.45)}
-.d3sbb.g{background:rgba(76,212,138,.12);border-color:rgba(76,212,138,.45)}
-.d3sbh{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden}
-.d3sbh b{overflow:hidden;text-overflow:ellipsis}
-.d3sbb.r .d3sbh{color:#ff9d9d}.d3sbb.g .d3sbh{color:#7fdba8}
-.d3sbn{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;direction:ltr;color:#fff;background:#ffffff16;padding:1px 5px;border-radius:6px;flex:none}
-.d3sba{font-size:12px;color:var(--mu);margin-top:3px;direction:ltr;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.d3sba b{color:var(--tx);font-size:13px}
-.d3sbf{font-size:13px;text-align:center;line-height:1.5;margin-bottom:2px}
+.d3sbf{font-size:13.5px;text-align:center;line-height:1.6;margin-bottom:2px}
+.d3ord{background:#0b0f10;border:1px solid var(--ln);border-radius:14px;padding:10px;margin-bottom:8px}
+.d3ord-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13.5px;font-weight:800;color:var(--p)}
+.d3ord-r{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:var(--cd);border:1px solid var(--ln);border-radius:11px;margin-bottom:5px;font-size:14px;font-weight:700}
+.d3ord-mv{display:flex;gap:8px}
+.d3ord-mv b{background:var(--cd2);border:1px solid var(--ln);border-radius:8px;width:32px;height:30px;display:grid;place-items:center;font-size:14px;cursor:pointer;color:var(--tx)}
+.d3ord-ft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.d3ord-ft button{margin:0!important;padding:9px!important;font-size:13.5px!important}
 </style>
 <script>
-/* ===== تطوير صفحة التحويل (xferD3): آخر 4 أرقام + مربعات سحب جانبي + فلاتر شركات + فرامل أمان ===== */
+/* ===== تطوير صفحة التحويل (xferD3): رقم كامل + مربعات سحب جانبي + فلاتر ديناميكية من نوع المحفظة + تحكم في الترتيب ===== */
 (function(){
  const D3F={f:'all',t:'all'},D3Q={f:'',t:''};
- const last4=a=>{const d=dg(a&&a.no);return d.length>=4?d.slice(-4):''};
+ const fullNoHtml=a=>{
+  const d=dg(a&&a.no);
+  if(!d)return '';
+  if(d.length<=4)return `<b class=d3l4>${esc(d)}</b>`;
+  return `<span class=d3pre>${esc(d.slice(0,-4))}</span><b class=d3l4>${esc(d.slice(-4))}</b>`;
+ };
  const brandCol=a=>{if(!a)return '#2bb5bd';if(a.col)return a.col;const t=String((a.name||'')+' '+(a.kind||''));
   if(/فودافون|vodafone/i.test(t))return '#e60000';
   if(/اورنج|أورنج|orange/i.test(t))return '#ff7900';
   if(/اتصالات|etisalat|e&/i.test(t))return '#4cd48a';
   if(/(^|\s)وي(\s|$)|\bwe\b/i.test(t))return '#7b4bd6';
   return (TY[a.ty]&&TY[a.ty].c)||'#2bb5bd'};
- const catOf=a=>{if(!a)return 'other';if(a.ty=='insta')return 'insta';if(a.ty=='client')return 'client';if(a.ty=='drawer')return 'drawer';if(a.ty=='machine')return 'machine';
-  const t=String((a.name||'')+' '+(a.kind||''));
-  if(/فودافون|vodafone/i.test(t))return 'vf';
-  if(/اورنج|أورنج|orange/i.test(t))return 'or';
-  if(/اتصالات|etisalat|e&/i.test(t))return 'et';
-  if(/(^|\s)وي(\s|$)|\bwe\b/i.test(t))return 'we';
-  return 'wl'};
- const CATS=[['all','الكل'],['vf','فودافون'],['or','أورنج'],['et','اتصالات'],['we','وي'],['wl','محافظ أخرى'],['insta','إنستا'],['client','موردين'],['drawer','الدرج'],['machine','المكن']];
+
+ // استخراج الفئة ديناميكيًا من بند "نوع المحفظة" (a.kind) أو نوع الحساب
+ const catOf=a=>{
+  if(!a)return 'ty:other';
+  if(a.ty=='wallet'||a.ty=='insta'){
+   const k=String(a.kind||'').trim();
+   if(k)return 'k:'+k;
+   return a.ty=='insta'?'ty:insta':'ty:wallet';
+  }
+  return 'ty:'+a.ty;
+ };
+
+ function d3AllCats(){
+  const all=S.acc.filter(isVis),counts={},labels={all:'الكل',fav:'❤️ المفضلة'};
+  all.forEach(a=>{
+   const c=catOf(a);
+   counts[c]=(counts[c]||0)+1;
+   if(!labels[c]){
+    if(c.startsWith('k:'))labels[c]=c.slice(2);
+    else if(c=='ty:wallet')labels[c]='محافظ أخرى';
+    else if(c.startsWith('ty:')){const t=c.slice(3);labels[c]=(TY[t]&&TY[t].n)||t}
+   }
+  });
+  const kindKeys=Object.keys(counts).filter(k=>k.startsWith('k:')).sort((a,b)=>(counts[b]||0)-(counts[a]||0)||a.localeCompare(b,'ar'));
+  const tailKeys=['ty:wallet','ty:insta','ty:client','ty:drawer','ty:machine'].filter(k=>counts[k]);
+  const def=['all','fav',...kindKeys,...tailKeys];
+  const saved=Array.isArray(S.d3ord)?S.d3ord.filter(k=>def.includes(k)):[];
+  const ordered=[...saved,...def.filter(k=>!saved.includes(k))];
+  return ordered.map(k=>({k,l:labels[k]||k}));
+ }
+
  const balTxt=a=>!a?'':(a.ty=='client'?(a.bal>0.004?'عليه '+fmt(a.bal):a.bal<-0.004?'له '+fmt(-a.bal):'متسدد'):fmt(a.bal)+' ج');
  const matchQ=(a,q)=>{q=String(q||'').trim();if(!q)return true;if(nameMatch(a,q))return true;const d=dg(q);return d.length>=2&&dg(a.no).includes(d)};
 
  function d3CardsHtml(w){
   const rank=(window._d3Rank?window._d3Rank(w):S.acc.filter(isVis).map(a=>({a,s:0,rs:['رصيد '+fmt(a.bal)],warn:false})));
   const cur=+($(w)&&$(w).value)||0,cat=D3F[w]||'all',q=D3Q[w]||'';
-  const list=rank.filter(o=>{const a=o.a;if(!a||!isVis(a))return false;if(cat!='all'&&catOf(a)!=cat)return false;return matchQ(a,q)});
-  if(!list.length)return '<div class=empty style="padding:14px 6px;width:100%">لا توجد حسابات مطابقة</div>';
+  const list=rank.filter(o=>{
+   const a=o.a;if(!a||!isVis(a))return false;
+   if(cat=='fav'){if(!isFav('t',a.id))return false}
+   else if(cat!='all'&&catOf(a)!=cat)return false;
+   return matchQ(a,q);
+  });
+  if(!list.length)return `<div class=empty style="padding:14px 6px;width:100%">${cat=='fav'?'لا توجد حسابات في المفضلة — اضغط 🤍 لإضافة حساب':'لا توجد حسابات مطابقة'}</div>`;
   const smNfn=window._d3SmN||(rs=>rs||[]);
-  return list.slice(0,25).map(o=>{
-   const a=o.a,l4=last4(a),bc=brandCol(a),hf=isFav('t',a.id),sel=a.id==cur;
+  return list.slice(0,30).map(o=>{
+   const a=o.a,noH=fullNoHtml(a),bc=brandCol(a),hf=isFav('t',a.id),sel=a.id==cur;
    const hts=smNfn(o.rs||[]).slice(0,2).join(' • ');
    return `<div class="d3card${sel?' sel':''}${o.warn?' warn':''}" style="--bc:${bc}" onclick="d3Choose('${w}',${a.id})">
     <div class=d3ct>${ico(a,1)}<i class=d3fv onclick="event.stopPropagation();d3Fav('${w}',${a.id})">${hf?'❤️':'🤍'}</i></div>
     <div class=d3cn>${esc(a.name)}</div>
-    ${l4?`<span class=d3cno>•••• ${l4}</span>`:`<span class=d3ckd>${esc(a.kind||(TY[a.ty]&&TY[a.ty].n)||'')}</span>`}
+    ${noH?`<span class=d3cno>${noH}</span>`:`<span class=d3ckd>${esc(a.kind||(TY[a.ty]&&TY[a.ty].n)||'')}</span>`}
     <div class=d3cbal>${balTxt(a)}</div>
     ${hts?`<div class="d3chint${o.warn?' w':''}">${o.warn?'⚠️ ':''}${esc(hts)}</div>`:''}
    </div>`}).join('');
  }
 
  function d3FltHtml(w){
-  const all=S.acc.filter(isVis),present=new Set(all.map(catOf)),cur=D3F[w]||'all';
-  return CATS.filter(c=>c[0]=='all'||present.has(c[0])).map(c=>`<b class="${cur==c[0]?'on':''}" onclick="d3SetFlt('${w}','${c[0]}')">${c[1]}</b>`).join('');
+  const cats=d3AllCats(),cur=D3F[w]||'all';
+  return cats.map(c=>`<b class="${cur==c.k?'on':''}" data-k="${esc(c.k)}" onclick="d3SetFlt('${w}',this.dataset.k)">${esc(c.l)}</b>`).join('');
  }
+
+ function d3OrdHtml(w){
+  const cats=d3AllCats();
+  return `<div class=d3ord-h><span>⚙️ ترتيب أنواع المحافظ والفلاتر</span><span style="color:var(--mu);cursor:pointer;padding:0 6px" onclick="d3OrdTog('${w}',0)">✕</span></div>
+   ${cats.map((c,i)=>`<div class=d3ord-r><span>${esc(c.l)}</span><div class=d3ord-mv><b onclick="d3OrdMv('${w}',${i},-1)" style="${i==0?'opacity:.3':''}">▲</b><b onclick="d3OrdMv('${w}',${i},1)" style="${i==cats.length-1?'opacity:.3':''}">▼</b></div></div>`).join('')}
+   <div class=d3ord-ft><button class="btn g" onclick="d3OrdReset('${w}')">↺ إعادة للأصل</button><button class=btn onclick="d3OrdTog('${w}',0)">✓ تم</button></div>`;
+ }
+
+ window.d3OrdTog=function(w,show){
+  const el=$('d3or_'+w);if(!el)return;
+  const open=show===undefined?(el.style.display=='none'):!!show;
+  el.style.display=open?'':'none';
+  if(open)el.innerHTML=d3OrdHtml(w);
+ };
+ window.d3OrdMv=function(w,i,d){
+  const cats=d3AllCats().map(c=>c.k),j=i+d;
+  if(j<0||j>=cats.length)return;
+  [cats[i],cats[j]]=[cats[j],cats[i]];
+  S.d3ord=cats;save();
+  const el=$('d3or_'+w);if(el)el.innerHTML=d3OrdHtml(w);
+  const fl=$('d3fl_'+w);if(fl)fl.innerHTML=d3FltHtml(w);
+ };
+ window.d3OrdReset=function(w){
+  delete S.d3ord;save();
+  const el=$('d3or_'+w);if(el)el.innerHTML=d3OrdHtml(w);
+  const fl=$('d3fl_'+w);if(fl)fl.innerHTML=d3FltHtml(w);
+  toast('↺ تم إعادة ترتيب الأنواع للأصل');
+ };
 
  window.d3BuildPicker=function(w){
   const host=$('d3p'+w);if(!host)return;
@@ -2321,8 +2383,9 @@ let qT=0;const ca0=calc;calc=function(){const r=ca0.apply(this,arguments);if(QX)
    if(fc){fc.style.display='none';host.appendChild(sel);const lh=fc.querySelector('#lh');if(lh)host.appendChild(lh)}
    ui=document.createElement('div');ui.className='d3pui';
    host.insertBefore(ui,sel);
-   ui.innerHTML=`<div class=d3ph><span style="color:${w=='f'?'var(--rd)':'var(--gr)'};padding:0;font-size:14px">${w=='f'?'⬆️ اختر حساب الخصم (من)':'⬇️ اختر حساب الاستلام (إلى)'}</span><span onclick="d3CloseAll()">✕</span></div>
-    <input id="d3q_${w}" class=d3srch type=search placeholder="🔍 ابحث بالاسم أو آخر 4 أرقام..." value="${esc(D3Q[w]||'')}" oninput="d3Search('${w}',this.value)">
+   ui.innerHTML=`<div class=d3ph><span style="color:${w=='f'?'var(--rd)':'var(--gr)'};padding:0;font-size:14px">${w=='f'?'⬆️ اختر حساب الخصم (من)':'⬇️ اختر حساب الاستلام (إلى)'}</span><div class=d3ph-acts><span class=d3ph-btn onclick="d3OrdTog('${w}')">⚙️ ترتيب</span><span class=d3ph-x onclick="d3CloseAll()">✕</span></div></div>
+    <div id="d3or_${w}" class=d3ord style="display:none"></div>
+    <input id="d3q_${w}" class=d3srch type=search placeholder="🔍 ابحث بالاسم أو رقم المحفظة..." value="${esc(D3Q[w]||'')}" oninput="d3Search('${w}',this.value)">
     <div id="d3fl_${w}" class=d3flt></div>
     <div id="d3cd_${w}" class=d3cards></div>`;
   }
@@ -2348,7 +2411,7 @@ let qT=0;const ca0=calc;calc=function(){const r=ca0.apply(this,arguments);if(QX)
   document.querySelectorAll('.d3c').forEach(c=>c.classList.remove('act'));
  };
 
- // Upgrade d3U: show icon + name + last 4 digits + current balance
+ // تحديث بطاقتي من / إلى: الأيقونة + الاسم + رقم المحفظة كامل (آخر 4 أرقام أكبر وسميك) + الرصيد
  window.d3U=function(){
   ['f','t'].forEach(x=>{
    const e=$(x),a=e&&A(+e.value),i=$('d3i'+x),n=$('d3n'+x);
@@ -2359,14 +2422,14 @@ let qT=0;const ca0=calc;calc=function(){const r=ca0.apply(this,arguments);if(QX)
    let l4El=card.querySelector('.d3last'),bEl=card.querySelector('.d3bal');
    if(!l4El){l4El=document.createElement('div');l4El.className='d3last';card.appendChild(l4El)}
    if(!bEl){bEl=document.createElement('div');bEl.className='d3bal';card.appendChild(bEl)}
-   const l4=last4(a);
-   l4El.textContent=l4?('•••• '+l4):'';
-   l4El.style.display=l4?'':'none';
+   const noH=fullNoHtml(a);
+   l4El.innerHTML=noH;
+   l4El.style.display=noH?'':'none';
    bEl.textContent=a?balTxt(a):'';
   });
  };
 
- // Upgrade d3P: open/close accordion picker + active highlight
+ // فتح/إغلاق قائمة الاختيار
  window.d3P=function(x){
   const p=$('d3p'+x),o=$('d3p'+(x=='f'?'t':'f'));
   if(!p||!o)return;
@@ -2381,35 +2444,27 @@ let qT=0;const ca0=calc;calc=function(){const r=ca0.apply(this,arguments);if(QX)
   }
  };
 
- // Disable old d3C click-close interference since d3Choose handles auto-close cleanly
  window.d3C=function(){};
 
- // Upgrade showSum for .d3 (Safety Brakes / فرامل أمان above Save button)
+ // ملخص بسيط ومضغوط فوق زر الحفظ (بدون مربعات الأرصدة الكبيرة)
  const _showSum0=showSum;
  showSum=function(){
   if(document.querySelector('#sh .d3')&&XK=='t'&&!QX&&!AX){
    const e=$('smr');if(!e)return;
    d3U();
    const v=calcAB(),f=A(v.fi),t=A(v.ti),pf=r2(v.b-v.a);
-   if(!(v.M>0)||!f||!t){e.innerHTML='<span style="color:var(--mu)">اكتب المبلغ لمراجعة الأرصدة قبل الحفظ</span>';return}
-   const lf=last4(f),lt=last4(t),fa=r2(f.bal-v.a),ta=r2(t.bal+v.b);
-   const fv=a=>a.ty=='client'?(a.bal>0.004?'عليه '+fmt(a.bal):a.bal<-0.004?'له '+fmt(-a.bal):'0'):fmt(a.bal);
-   const bv=(a,val)=>a.ty=='client'?(val>0.004?'عليه '+fmt(val):val<-0.004?'له '+fmt(-val):'0'):fmt(val);
-   e.innerHTML=`<div class=d3sb>
-    <div class="d3sbb r"><div class=d3sbh><b>⬆️ ${esc(f.name)}</b>${lf?`<span class=d3sbn>${lf}</span>`:''}</div><div class=d3sba>${fv(f)} ← <b>${bv(f,fa)}</b></div></div>
-    <div class="d3sbb g"><div class=d3sbh><b>⬇️ ${esc(t.name)}</b>${lt?`<span class=d3sbn>${lt}</span>`:''}</div><div class=d3sba>${fv(t)} ← <b>${bv(t,ta)}</b></div></div>
-   </div><div class=d3sbf>${pf>0?`<span class=up>💚 ربحك <b>${fmt(pf)}</b></span>`:pf<0?`<span class=dn>🔻 خسارتك <b>${fmt(-pf)}</b></span>`:'<span style="color:var(--mu)">بدون ربح أو خسارة</span>'}${v.fe?` &nbsp;•&nbsp; مصاريف <b>${fmt(v.fe)}</b>`:''}${v.sup?'<br><small style="color:var(--mu)">📒 الربح/الخسارة على حساب المورد (مكسب الكاش)</small>':''}</div>`;
+   if(!(v.M>0)||!f||!t){e.innerHTML='';return}
+   e.innerHTML=`<div class=d3sbf>${pf>0?`<span class=up>💚 ربحك <b>${fmt(pf)}</b></span>`:pf<0?`<span class=dn>🔻 خسارتك <b>${fmt(-pf)}</b></span>`:'<span style="color:var(--mu)">بدون ربح أو خسارة</span>'}${v.fe?` &nbsp;•&nbsp; مصاريف <b>${fmt(v.fe)}</b>`:''}${v.sup?'<br><small style="color:var(--mu)">📒 الربح/الخسارة على حساب المورد (مكسب الكاش)</small>':''}</div>`;
    return;
   }
   return _showSum0.apply(this,arguments);
  };
 
- // Reset filters when opening xferD3
+ // إعادة ضبط الفلاتر عند فتح صفحة التحويل
  const _xdPrev=xferD3;
  xferD3=function(){D3F.f='all';D3F.t='all';D3Q.f='';D3Q.t='';return _xdPrev.apply(this,arguments)};
 })();
 </script>
-
 
 <script>
 /* ===== إضافة ربح أو خسارة منفصل على أي حساب أو مورد ===== */
