@@ -1329,7 +1329,11 @@ function accForm(id,ty){const a=id?A(id):{ty},v=k=>a[k]==null?'':esc(a[k]),w=ty=
  ${m?`<label>الماكينة (مثل: فوري)</label><input id=ag value="${v('grp')}"><label>المندوب (اختياري)</label><input id=aa value="${v('agent')}"><label><input type=checkbox id=ne ${a.neg?'checked':''} style="width:auto"> يقبل الرصيد بالسالب (دفع فواتير بدون رصيد)</label>`:''}
  ${w?`<label>${ty=='wallet'?'نوع المحفظة (فودافون كاش...)':'البنك / النوع'}</label><input id=ak value="${v('kind')}" oninput="${id?'':`if(/فودافون/.test(this.value))$('afe').value=1;else if(this.value)$('afe').value=0`}"><label>الرقم</label><input id=ao value="${v('no')}" inputmode=tel><div class=row2><div><label>الليمت اليومي</label><input id=ad type=number value="${v('dl')}"></div><div><label>الليمت الشهري</label><input id=am2 type=number value="${v('ml')}"></div></div><div class=row2><div><label>مصاريف الخدمة الافتراضية</label><input id=afe type=number step=0.5 value="${id?defFee(a):(ty=='wallet'?1:0)}"></div><div><label>مستهلك من الليمت الشهري</label><input id=au type=number value="${a.u0&&a.u0.m==ymd().slice(0,7)?a.u0.v:''}"></div></div>`:''}
  <label>📝 ملاحظة / تنبيه (تظهر في القائمة)</label><textarea id=anote_ rows=2>${esc(a.note||'')}</textarea>${iconUI()}${id?'':`<label>الرصيد الافتتاحي</label><input id=ab type=number value="0">`}<button class=btn onclick="saveA(${id},'${ty}')">حفظ</button>`)}
-function saveA(id,ty){const n=$('an').value.trim();if(!n)return alert('اكتب الاسم');const a=id?A(id):{id:S.seq++,ty,bal:+($('ab')||{}).value||0,call:ymd(),cd:ymd(),pend:[]};a.name=n;a.note=(($('anote_')||{}).value||'').trim();a.ic=ICN.ic;a.img=ICN.img;a.col=ICN.col;
+function newAccId(){let id=Math.floor(Date.now()/1000)*10000+Math.floor(Math.random()*10000);while(S.acc.some(a=>a.id==id))id++;return id}
+function newUid(p){return (p||'u')+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
+function migAccUid(obj){if(!obj||!Array.isArray(obj.acc))return;obj.delAccUids=obj.delAccUids||[];obj.acc.forEach(a=>{if(a&&!a.uid)a.uid='acc_l_'+a.id})}
+migAccUid(S);
+function saveA(id,ty){const n=$('an').value.trim();if(!n)return alert('اكتب الاسم');const a=id?A(id):{id:newAccId(),uid:newUid('acc'),ty,bal:+($('ab')||{}).value||0,call:ymd(),cd:ymd(),pend:[]};if(!a.uid)a.uid='acc_l_'+a.id;a.name=n;a.note=(($('anote_')||{}).value||'').trim();a.ic=ICN.ic;a.img=ICN.img;a.col=ICN.col;
  if(ty=='machine'){a.grp=$('ag').value;a.agent=$('aa').value;a.neg=$('ne').checked}
  if(ty=='wallet'||ty=='insta'){a.kind=$('ak').value;a.no=$('ao').value;a.dl=+$('ad').value||0;a.ml=+$('am2').value||0;a.fee=+$('afe').value||0;const u=+$('au').value;if(u)a.u0={m:ymd().slice(0,7),v:u};else delete a.u0}if(!id)S.acc.push(a);closeSh();render()}
 const ACC_ALL=true;/* true: كل أنواع الحسابات تتلون، false: الموردين بس */
@@ -1353,7 +1357,7 @@ function detail0(id){const a=A(id),T=TY[a.ty],w=a.ty=='wallet'||a.ty=='insta',cl
  <button class="btn g" style="padding:0 4px;font-size:14px" onclick="settle(${id})">⚖️ تسوية ومطابقة</button></div>
  <b style="display:block;margin-top:14px">العمليات في الفترة المحددة</b>${accPerList(id)}${pgRep('det'+id,[id],`detail(${id})`)}`)}
 function delA(id){askPin(()=>delA2(id))}
-function delA2(id){if(S.tx.some(x=>x.f==id||x.t==id))return alert('الحساب عليه عمليات. صفّر رصيده فقط أو احذف عملياته أولًا.');if(confirm('حذف الحساب؟')){S.acc=S.acc.filter(a=>a.id!=id);closeSh();render()}}
+function delA2(id){if(S.tx.some(x=>x.f==id||x.t==id))return alert('الحساب عليه عمليات. صفّر رصيده فقط أو احذف عملياته أولًا.');if(confirm('حذف الحساب؟')){const a=A(id);if(a){S.delAccUids=S.delAccUids||[];const u=a.uid||('acc_l_'+a.id);if(!S.delAccUids.includes(u))S.delAccUids.push(u);S.delAccUids=S.delAccUids.slice(-2000)}S.acc=S.acc.filter(x=>x.id!=id);closeSh();render()}}
 function callDone(id,r){const a=A(id);a.call=ymd();pushLog('📞 تسجيل مكالمة: '+a.name);if(r)closeSh();render();toast('✓ تم تسجيل مكالمة '+a.name+' — الصلاحية 90 يوم من اليوم')}
 function pend(id){const a=A(id);sheet('معلّقات '+esc(a.name),(a.pend||[]).map(p=>`<div class=tx><div class=r1><b>${fmt(p.amt)} ج</b><small>${esc(p.d)}</small></div><small>ATM: ${esc(p.atm)}</small><div style="text-align:left"><small style="color:var(--gr)" onclick="endP(${id},${p.id})">تم الإفراج ✓</small></div></div>`).join('')+
  `<label>المبلغ المعلّق</label><input id=pa type=number inputmode=decimal><label>اسم الـ ATM</label><input id=pt2><label>التاريخ</label><input id=pd type=date value="${ymd()}"><button class=btn onclick="addP(${id})">تسجيل</button>`)}
@@ -1381,7 +1385,7 @@ function sale(){const n=$('sn').value.trim(),b=+$('sb').value||0,s=+$('ss').valu
 async function exp(){S.lastBk=ymd();save();const fn='backup-'+ymd()+'.json',data=JSON.stringify(S);
  try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:fn,data});toast('✓ تم حفظ النسخة الاحتياطية');return}}catch(e){if(e&&e.code=='declined')return;toast('تعذر حفظ الملف');return}
  const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=fn;l.click()}
-function imp(e){const r=new FileReader();r.onload=()=>{try{S=JSON.parse(r.result);if(!S.acc)throw 0;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});render();if(!S.pin)firstPin();alert('تمت الاستعادة')}catch(x){alert('ملف غير صالح')}};r.readAsText(e.target.files[0])}
+function imp(e){const f=e.target&&e.target.files&&e.target.files[0];if(!f)return;e.target.value='';const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d!='object'||!Array.isArray(d.acc)||!Array.isArray(d.tx))throw new Error('هيكل الملف غير سليم (acc/tx)');if(d.acc.some(a=>!a||a.id==null||!a.name||!a.ty))throw new Error('بيانات الحسابات غير مكتملة');if(typeof locSavePrev=='function')locSavePrev(S);try{localStorage.setItem('db_before_imp',JSON.stringify(S))}catch(_){}S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});migAccUid(S);S.rev=Math.max(+S.rev||0,(window.GD&&GD.cfg&&GD.cfg.syncedRev)||0)+1;S.upd=Date.now();LASTJ='';save();render();if(!S.pin)firstPin();toast('✓ تمت الاستعادة بنجاح (تم حفظ نسخة احتياطية قبل الاستبدال)')}catch(x){alert('ملف غير صالح: '+(x&&x.message?x.message:'تأكد من اختيار نسخة احتياطية صحيحة'))}};r.readAsText(f)}
 
 const EM=['💵','💰','🏦','💳','👛','🪙','🏧','📱','📞','🧾','🧮','📊','📈','🏪','🛒','🎧','🔌','🔋','⌚','🖨️','🏠','🚗','👤','👥','🤝','⭐','🔥','💎','🎁','📦','🟢','🔴','🟣','🟠','🔵','🟡','❤️','💜','💙','💚','🧡','🏢','🚚','⚡','🌐','📡','🔑','🛡️'];
 const COL=['#2e7d32','#7b4bd6','#d6336c','#e8870e','#1f78c8','#0f5c63','#c0392b','#455a64'];
@@ -1412,7 +1416,23 @@ function showNotes(){const L=notes(),g=S.log||[];sheet('🔔 الإشعارات'
 const BR=[['👛','#7b4bd6','محفظة'],['V','#e60000','فودافون'],['O','#ff7900','أورنج'],['AP','#0a8f8f','اكسس باي'],['📟','#455a64','POS'],['F','#f2a900','فوري'],['🚚','#6a2c91','سوبي باي']];
 function pickB(i){const b=BR[i];ICN.ic=b[0];ICN.col=b[1];ICN.img='';updI()}
 const hp=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return h+''};
-async function hp256(s){if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('dft_pin_v2:'+String(s)));return 's2:'+Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}return hp(s)}
+function sha256Js(str){
+ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const b=new TextEncoder().encode(String(str)),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=0x80;
+ const dv=new DataView(m.buffer);dv.setUint32(n-8,Math.floor(l*8/4294967296),false);dv.setUint32(n-4,(l*8)>>>0,false);
+ let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ const rr=(x,n)=>(x>>>n)|(x<<(32-n)),W=new Uint32Array(64);
+ for(let o=0;o<n;o+=64){
+  for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4,false);
+  for(let i=16;i<64;i++){const s0=rr(W[i-15],7)^rr(W[i-15],18)^(W[i-15]>>>3),s1=rr(W[i-2],17)^rr(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)>>>0}
+  let[a,bb,c,d,e,f,g,h]=H;
+  for(let i=0;i<64;i++){const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+W[i])>>>0,S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=bb;bb=a;a=(t1+t2)>>>0}
+  H=[(H[0]+a)>>>0,(H[1]+bb)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
+ }
+ return H.map(x=>x.toString(16).padStart(8,'0')).join('');
+}
+async function sha256Hex(str){if(window.crypto&&crypto.subtle){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(str)));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){}}return sha256Js(str)}
+async function hp256(s){return 's2:'+(await sha256Hex('dft_pin_v2:'+String(s)))}
 function askPin(cb){window._pc=cb;sheet('🔒 الرقم السري','<input id=pn type=password inputmode=numeric placeholder="الرقم السري"><button class=btn onclick="chkPin()">تأكيد</button>')}
 async function chkPin(){const v=$('pn').value;let ok=false;if(String(S.pin||'').startsWith('s2:')){ok=(await hp256(v))===S.pin}else if(hp(v)==S.pin){ok=true;S.pin=await hp256(v);save()}if(ok){const c=window._pc;closeSh();c&&c()}else toast('الرقم السري غير صحيح')}
 function firstPin(ch){$('sh').innerHTML=`<div class=bk ${ch?'onclick="closeSh()"':''}></div><div class=pn><div class=hd><b>🔒 ${ch?'تغيير':'تحديد'} الرقم السري</b>${ch?'<span onclick="closeSh()">✕</span>':''}</div><p style="color:var(--mu);font-size:13px">يُطلب عند حذف أي عملية أو حساب، وتعديل الرصيد، والاستعادة، والمسح الكامل.</p><input id=p1 type=password inputmode=numeric placeholder="الرقم السري (4 أرقام على الأقل)"><input id=p2 type=password inputmode=numeric placeholder="أعد كتابته" style="margin-top:8px"><button class=btn onclick="setPin()">حفظ</button></div>`;$('sh').className='on'}
@@ -1927,7 +1947,7 @@ const API={
   const r=await fetch('https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart&fields=id',{method:id?'PATCH':'POST',headers:Object.assign({'Content-Type':'multipart/related; boundary='+bd},gH()),body:mp});if(!r.ok)throw new Error('put '+r.status);return(await r.json()).id},
  async del(id){await fetch('https://www.googleapis.com/drive/v3/files/'+id,{method:'DELETE',headers:gH()})}};
 function gLoad(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>no(new Error('تعذر تحميل مكتبة جوجل (تأكد من النت)'));document.head.appendChild(s)})}
-async function gHash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(s||'').trim().toLowerCase()));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function gHash(s){return sha256Hex(String(s||'').trim().toLowerCase())}
 function gTok(interactive,prompt){return new Promise(async(ok,no)=>{if(GD.tok&&Date.now()<GD.exp-60000)return ok(GD.tok);if(!interactive)return no(new Error('auth'));
  try{await gLoad();const c=google.accounts.oauth2.initTokenClient({client_id:GD.cfg.cid,scope:'https://www.googleapis.com/auth/drive.appdata openid email',callback:async r=>{if(r.error)return no(new Error(r.error));
   try{const u=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}}).then(x=>x.json());const em=(u&&u.email||'').trim().toLowerCase();
@@ -1944,8 +1964,13 @@ async function gVersions(api,files,body,upd){const vs=files.filter(f=>f.name.sta
  for(const f of vs.slice(4))await api.del(f.id)}
 function locSavePrev(dObj){try{const cur=JSON.stringify(dObj),oldP=localStorage.getItem('db_prev');if(oldP){const dp=JSON.parse(oldP),dr=JSON.parse(localStorage.getItem('db_rescue')||'null');if(!dr||((dp.tx||[]).length>=(dr.tx||[]).length))localStorage.setItem('db_rescue',oldP)}const dr2=JSON.parse(localStorage.getItem('db_rescue')||'null');if(!dr2||((dObj.tx||[]).length>=(dr2.tx||[]).length))localStorage.setItem('db_rescue',cur);localStorage.setItem('db_prev',cur)}catch(e){}}
 async function gPull(api,main,preData){const d=preData||JSON.parse(await api.get(main.id));if(!d.acc)throw new Error('ملف غير صالح');locSavePrev(S);
- S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});const rRev=Math.max(gRev(main),(+d.rev||0));if(rRev)S.rev=rRev;LASTJ='';save();GD.cfg.synced=gUpd(main)||(+d.upd||0);GD.cfg.syncedRev=S.rev||0;GD.cfg.syncedMod=main.modifiedTime||'';GD.cfg.fid=main.id;gsave();render();
- try{if($('sh')&&$('sh').className=='on'){if(XON){if(typeof showSum=='function')showSum();if(typeof d3U=='function')d3U();if(typeof smR=='function')smR();if(typeof qStrip=='function')qStrip()}if(typeof eAc=='function'&&$('eac'))eAc();toast('🔄 تم تحديث الأرصدة من الدرايف')}}catch(e){}}
+ S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});migAccUid(S);const rRev=Math.max(gRev(main),(+d.rev||0));if(rRev)S.rev=rRev;LASTJ='';save();GD.cfg.synced=gUpd(main)||(+d.upd||0);GD.cfg.syncedRev=S.rev||0;GD.cfg.syncedMod=main.modifiedTime||'';GD.cfg.fid=main.id;gsave();render();
+ try{if($('sh')&&$('sh').className=='on'){
+  const chkIds=[];['f','t','ed','cd'].forEach(k=>{const el=$(k);if(el&&+el.value)chkIds.push(+el.value)});
+  if(chkIds.some(i=>!A(i))){closeSh();toast('⚠️ تم إغلاق النموذج لأن الحساب المختار تم حذفه من جهاز آخر');return}
+  if(XON){if(typeof showSum=='function')showSum();if(typeof d3U=='function')d3U();if(typeof smR=='function')smR();if(typeof qStrip=='function')qStrip()}
+  if(typeof eAc=='function'&&$('eac'))eAc();
+ }}catch(e){}}
 async function gPush(api,files,main,snapRemote){
  if(main){const cur=(await api.list()).find(f=>f.name=='ledger.json');if(!cur||cur.modifiedTime!==main.modifiedTime||gUpd(cur)!==gUpd(main)||gRev(cur)!==gRev(main))throw new Error('stale')}
  if(snapRemote&&main){try{const rbTxt=typeof snapRemote=='string'?snapRemote:await api.get(main.id),rb=JSON.parse(rbTxt);if(rb&&rb.acc)await api.put('v-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'-auto.json',rbTxt,gUpd(main)||rb.upd||Date.now(),0,gRev(main)||rb.rev||0)}catch(e){}}
@@ -1995,8 +2020,15 @@ function gSmartMerge(loc,rem){
  const M=JSON.parse(JSON.stringify(loc));
  const delSet=new Set([...(loc.delUids||[]),...(rem.delUids||[])]);
  M.delUids=Array.from(delSet).slice(-5000);
- const accMap={};(M.acc||[]).forEach(a=>accMap[a.id]=a);
- (rem.acc||[]).forEach(ra=>{if(!accMap[ra.id]){const c=JSON.parse(JSON.stringify(ra));M.acc.push(c);accMap[c.id]=c}});
+ migAccUid(M);migAccUid(rem);
+ const delAccSet=new Set([...(loc.delAccUids||[]),...(rem.delAccUids||[])]);
+ M.delAccUids=Array.from(delAccSet).slice(-2000);
+ M.acc=(M.acc||[]).filter(a=>!delAccSet.has(a.uid||('acc_l_'+a.id)));
+ const accMap={},accUidMap={};M.acc.forEach(a=>{accMap[a.id]=a;accUidMap[a.uid]=a});
+ (rem.acc||[]).forEach(ra=>{
+  const u=ra.uid||('acc_l_'+ra.id);if(delAccSet.has(u))return;
+  if(!accUidMap[u]&&!accMap[ra.id]){const c=JSON.parse(JSON.stringify(ra));c.uid=u;M.acc.push(c);accMap[c.id]=c;accUidMap[u]=c}
+ });
  ['sett','short','att','prods','trash'].forEach(key=>{
   const arr=M[key]||[],ids=new Set(arr.map(x=>x.id+'|'+(x.ts||x.s||x.at||0)));
   (rem[key]||[]).forEach(item=>{const ik=item.id+'|'+(item.ts||item.s||item.at||0);if(!ids.has(ik)){arr.push(JSON.parse(JSON.stringify(item)));ids.add(ik)}});
@@ -2112,14 +2144,14 @@ async function gVers(){try{await gTok(true);const all=await API.list(),main=all.
 function gRestore(id){askPin(async()=>{if(!confirm('استعادة هذه النسخة مكان البيانات الحالية؟ (هتتحفظ نسخة محلية قبلها)'))return;try{await gTok(true);const d=JSON.parse(await API.get(id));gApplyData(d)}catch(e){toast('تعذرت الاستعادة: '+(e.message||e).toString().slice(0,60))}})}
 function gRestoreRev(fid,rid){askPin(async()=>{if(!confirm('استعادة هذا التعديل من سجل جوجل درايف مكان البيانات الحالية؟'))return;try{await gTok(true);const d=JSON.parse(await API.getRev(fid,rid));gApplyData(d)}catch(e){toast('تعذرت الاستعادة: '+(e.message||e).toString().slice(0,60))}})}
 function cloudUI(){const ok=location.protocol=='https:'||location.hostname=='localhost',c=GD.cfg,st={off:'غير متصل',ok:'متزامن ✓',sync:'جاري المزامنة...',auth:'محتاج تأكيد (اضغط أي مكان)',err:'تعذرت المزامنة / لا يوجد نت'}[GST];
- sheet('☁️ جوجل درايف · إصدار 18',(ok?'':'<div class=alert>⚠️ تسجيل الدخول بجوجل لا يعمل إلا لو التطبيق مفتوح من رابط https (بعد رفعه على الاستضافة). الآن مفتوح كملف.</div>')+
+ sheet('☁️ جوجل درايف · إصدار 19',(ok?'':'<div class=alert>⚠️ تسجيل الدخول بجوجل لا يعمل إلا لو التطبيق مفتوح من رابط https (بعد رفعه على الاستضافة). الآن مفتوح كملف.</div>')+
  locBkHtml()+
  `<p style="color:var(--mu);font-size:13px">بيحفظ نسخة تلقائيًا بعد كل تعديل في مجلد مخفي خاص بالتطبيق على درايفك، وبيحتفظ بآخر 5 نسخ.</p>
  <label>Google Client ID</label><input id=gcid value="${c.cid||''}" placeholder="xxxx.apps.googleusercontent.com" style="direction:ltr">
  ${c.conn?`<p>الحالة: <b>${st}</b>${c.last?'<br><small>آخر مزامنة: '+new Date(c.last).toLocaleString('ar-EG')+'</small>':''}</p><button class=btn onclick="askPin(()=>gSync(true))">🔄 مزامنة الآن</button><button class="btn g" onclick="gCopyHash()">🔒 نسخ بصمة حسابي (OWNER_HASH)</button><button class="btn g" onclick="askPin(()=>gVers())">🕘 النسخ السابقة / استعادة</button><button class="btn g" onclick="gSetCid()">💾 حفظ الـ Client ID</button><button class="btn d" onclick="gDisc()">⏏️ إلغاء الربط</button>`:`<button class=btn onclick="gConnect()">🔗 تسجيل الدخول بحساب جوجل</button>`}`)}
 async function gCopyHash(){if(!GD.cfg.hint)return toast('سجّل الدخول أولًا');const h=await gHash(GD.cfg.hint);copyNo(h);toast('✓ تم نسخ بصمة حسابك — ضعها في OWNER_HASH')}
 function gSetCid(){GD.cfg.cid=($('gcid').value||'').trim();gsave();toast('✓ تم الحفظ')}
-window.addEventListener('online',()=>{if(GD.cfg.conn)gSync(false);else lkSet(false)});window.addEventListener('offline',()=>netLockCheck());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(GD.cfg.conn&&((S.rev||0)>(GD.cfg.syncedRev||0)||(S.upd||0)>(GD.cfg.synced||0))){clearTimeout(GD.t);gSync(false)}}else{if(!netLockCheck()&&GD.cfg.conn){lkSet(true);gSync(false)}}});['scroll','pointerdown'].forEach(ev=>window.addEventListener(ev,()=>{if(!document.hidden&&$('sh')&&$('sh').className!='on')gQuickCheck(false)},{passive:true}));
+window.addEventListener('online',()=>{if(GD.cfg.conn)gSync(false);else lkSet(false)});window.addEventListener('offline',()=>netLockCheck());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(GD.cfg.conn&&((S.rev||0)>(GD.cfg.syncedRev||0)||(S.upd||0)>(GD.cfg.synced||0))){clearTimeout(GD.t);gSync(false)}}else{if(!netLockCheck()&&GD.cfg.conn){lkSet(true);gSync(false)}}});
 
 /* ===== بوابة الدخول بحساب جوجل ===== */
 const GCID='';/* ← ضع هنا الـ Client ID بتاعك بعد إنشائه في Google Cloud (انظر README) */
@@ -2130,7 +2162,7 @@ async function gateLogin(){const e=document.getElementById('gerr'),i=document.ge
  try{await gTok(true,'select_account');GD.cfg.conn=1;gsave();gateShow();await gSync(true)}catch(x){e.textContent='تعذر تسجيل الدخول: '+String((x&&x.message)||x).slice(0,80)}}
 gateShow();
 if(!netLockCheck()&&GD.cfg.conn){gSet('auth');lkSet(true);gSync(false)}
-setInterval(()=>{if(!netLockCheck()&&GD.cfg.conn&&!GD.busy&&!document.hidden&&$('sh').className!='on'&&GD.tok&&Date.now()<GD.exp-60000)gSync(false)},15000);
+setInterval(()=>{if(!netLockCheck()&&GD.cfg.conn&&!GD.busy&&!document.hidden&&$('sh').className!='on'&&GD.tok&&Date.now()<GD.exp-60000)gSync(false)},240000);
 if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <script>
