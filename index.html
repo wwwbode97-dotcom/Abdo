@@ -400,7 +400,7 @@ table.sdt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 <input id="gcid0" placeholder="Google Client ID (xxxx.apps.googleusercontent.com)" style="display:none">
 <button onclick="gateLogin()"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>تسجيل الدخول بحساب جوجل</button>
 <small id="gerr" class="er"></small><small>الكود فقط على GitHub — مفيش أي بيانات بتترفع عليه.</small></div>
-<div id="lk" onclick="GD.fromTap=1;gSync(true)"><div class="gl">☁️</div><p id="lkm"></p><button id="lkb">🔄 حاول تاني</button></div>
+<div id="lk" onclick="if(GD.busy)return;GD.armed=0;GD.fromTap=1;gSync(true)"><div class="gl">☁️</div><p id="lkm"></p><button id="lkb">🔄 حاول تاني</button></div>
 <div id="app"></div>
 <div id="sh"></div>
 <div id="cp"></div>
@@ -676,13 +676,27 @@ function gLim(a,col){const R=[['اليوم',used(a,ymd()),a.dl],['الشهر',us
 const vwGet=T=>(V.tv&&V.tv[T])||(S.vw&&S.vw[T])||{v:T=='machine'||T=='client'?'grid':'list',o:'auto'};
 function ordAcc(l,o){const la=lastAct(),bv=a=>a.ty=='client'?Math.abs(a.bal):a.bal;if(o=='new')return l.slice().sort((x,y)=>(la[y.id]||'').localeCompare(la[x.id]||'')||bv(y)-bv(x));if(o=='bal')return l.slice().sort((x,y)=>bv(y)-bv(x));if(o=='low')return l.slice().sort((x,y)=>bv(x)-bv(y));if(o=='name')return l.slice().sort((x,y)=>x.name.localeCompare(y.name,'ar'));return srtAcc(l)}
 
-function hidTog(id,T,fromDet){const a=A(id);if(!a)return;a.hid=a.hid?0:1;save();render();toast(a.hid?'🙈 تم إخفاء '+a.name:'👁️ تم إظهار '+a.name);if(fromDet)closeSh();else hidUI(T)}
-function hidUI(T){const la=lastAct(),hd=S.acc.filter(a=>a.ty==T&&a.hid),vs=ordAcc(S.acc.filter(a=>a.ty==T&&!a.hid),'auto'),
+function hidTog(id,T,fromDet){const a=A(id);if(!a)return;a.hid=a.hid?0:1;save();render();toast(a.hid?'🙈 تم إخفاء '+a.name:'👁️ تم إظهار '+a.name);if(fromDet)closeSh();else{const l=$('hidl');if(l)l.innerHTML=hidList(T,(V.hsq&&V.hsq.t==T)?V.hsq.q:'');else hidUI(T)}}
+function hidSort(l,T){if(T!='wallet'&&T!='insta')return ordAcc(l,'auto');const td=ymd(),tm=td.slice(0,7),inf=a=>{const ud=used(a,td),um=used(a,tm),pd=a.dl>0?ud/a.dl:0,pm=a.ml>0?um/a.ml:0;return{p:Math.max(pm,pd),um,ud,b:a.bal}};return l.slice().sort((x,y)=>{const ix=inf(x),iy=inf(y);return iy.p-ix.p||iy.um-ix.um||iy.ud-ix.ud||iy.b-ix.b})}
+function hidList(T,q){q=String(q||'').trim();const dq=dg(q),la=lastAct(),
+ ok=a=>!q||nameMatch(a,q)||(dq.length>=2&&dg(a.no).includes(dq)),
+ vs=hidSort(S.acc.filter(a=>a.ty==T&&!a.hid&&ok(a)),T),
+ hd=hidSort(S.acc.filter(a=>a.ty==T&&a.hid&&ok(a)),T),
  dtL=a=>la[a.id]?`🕒 آخر استخدام: ${esc(la[a.id])}`:'🕒 لم يُستخدم بعد',
- lmH=a=>(a.ty=='wallet'||a.ty=='insta')?limBar(a):'';
- sheet('🙈 الحسابات المخفية — '+TY[T].n,
- (hd.length?hd.map(a=>`<div class=card style="margin-bottom:8px;align-items:flex-start">${ico(a)}<div class=mid><b>${esc(a.name)}</b><small>${[a.kind,a.no].filter(Boolean).join(' • ')||'رصيد '+fmt(a.ty=='client'?-a.bal:a.bal)}</small><small style="color:var(--p)">${dtL(a)}</small>${lmH(a)}</div><button class=btn style="width:auto;margin:0;padding:8px 14px" onclick="hidTog(${a.id},'${T}')">👁️ إظهار</button></div>`).join(''):'<div class=empty style="padding:18px 10px">لا توجد حسابات مخفية في هذا القسم</div>')+
- (vs.length?`<b style="display:block;margin:16px 0 8px">إخفاء حساب من ${TY[T].n}</b>`+vs.map(a=>`<div class=card style="margin-bottom:6px;padding:10px 12px;align-items:flex-start">${ico(a)}<div class=mid><b>${esc(a.name)}</b><small>${fmt(a.ty=='client'?-a.bal:a.bal)} ج • ${dtL(a)}</small>${lmH(a)}</div><button class="btn g" style="width:auto;margin:0;padding:7px 12px" onclick="hidTog(${a.id},'${T}')">🙈 إخفاء</button></div>`).join(''):''))}
+ lmH=a=>(a.ty=='wallet'||a.ty=='insta')?limBar(a):'',
+ cardH=(a,isH)=>{const col=safeCol(a.col,(TY[a.ty]||{}).c),ovr=(a.ty=='wallet'||a.ty=='insta')&&limOver(a),
+  st=isH?`border:1.5px solid var(--ln);border-right:4px solid ${col};border-radius:16px;padding:12px;margin-bottom:10px;background:#12181a;box-shadow:0 2px 8px rgba(0,0,0,.28);align-items:flex-start`:`border:1.5px ${ovr?'dashed':'solid'} ${col};border-radius:16px;padding:12px;margin-bottom:10px;background:#0e1315;box-shadow:0 2px 8px rgba(0,0,0,.3);align-items:flex-start`,
+  sub=isH?([a.kind,a.no].filter(Boolean).join(' • ')||'رصيد '+fmt(a.ty=='client'?-a.bal:a.bal)):`${fmt(a.ty=='client'?-a.bal:a.bal)} ج`,
+  btn=isH?`<button class=btn style="width:auto;margin:0;padding:8px 14px" onclick="hidTog(${a.id},'${T}')">👁️ إظهار</button>`:`<button class="btn g" style="width:auto;margin:0;padding:7px 12px" onclick="hidTog(${a.id},'${T}')">🙈 إخفاء</button>`;
+  return `<div class="card${limWarn(a)?' lw':''}" style="${st}">${ico(a)}<div class=mid><b>${esc(a.name)}</b><small>${esc(sub)}</small><small style="color:var(--p)">${dtL(a)}</small>${lmH(a)}</div>${btn}</div>`};
+ return (vs.length?`<b style="display:block;margin:6px 0 8px">إخفاء حساب من ${TY[T].n} (${vs.length})</b>`+vs.map(a=>cardH(a,0)).join(''):(q?'':'<div class=empty style="padding:14px 10px">كل حسابات هذا القسم مخفية</div>'))+
+ `<b style="display:block;margin:16px 0 8px;padding-top:12px;border-top:1.5px solid var(--ln)">🙈 الحسابات المخفية (${hd.length})</b>`+
+ (hd.length?hd.map(a=>cardH(a,1)).join(''):`<div class=empty style="padding:18px 10px">${q?'لا توجد نتائج مطابقة':'لا توجد حسابات مخفية في هذا القسم'}</div>`)}
+function hidSrchTgl(T){const on=V.hsq&&V.hsq.t==T&&V.hsq.on;V.hsq=on?{t:T,on:0,q:''}:{t:T,on:1,q:''};hidUI(T,1);if(!on){const i=$('hsqi');if(i)i.focus()}}
+function hidSrchIn(T,v){V.hsq={t:T,on:1,q:v};const l=$('hidl');if(l)l.innerHTML=hidList(T,v)}
+function hidUI(T,keep){if(!keep)V.hsq={t:T,on:0,q:''};const sq=V.hsq&&V.hsq.t==T&&V.hsq.on?V.hsq:null;
+ sheet('🙈 إخفاء وإظهار — '+TY[T].n,
+ `<div class=srch style="margin-bottom:10px"><span class=sbt style="background:var(--cd2)" onclick="hidSrchTgl('${T}')">🔍</span>${sq?`<input id=hsqi type=search placeholder="ابحث بالاسم أو الرقم..." value="${esc(sq.q)}" oninput="hidSrchIn('${T}',this.value)">`:'<small style="color:var(--mu)">مرتّبة حسب أعلى استهلاك من الليمت</small>'}</div><div id=hidl>${hidList(T,sq?sq.q:'')}</div>`)}
 
 function vwOpt(T){const w=vwGet(T),VS=[['grid','▦ شبكة'],['circle','◯ دائري'],['list','☰ أفقي (قائمة)']],BP=[['cur','الحالي'],['band','شريط الرصيد'],['top','الرصيد في الأعلى'],['foot','شريط سفلي ملوّن'],['color','رصيد ملوّن تحت الاسم']],OS=[['auto','تلقائي (الأحدث ثم الأعلى رصيدًا)'],['new','الأحدث معاملات'],['bal','الأعلى رصيدًا'],['low','الأقل رصيدًا'],['name','أبجدي']],op=(L,c)=>L.map(o=>`<option value=${o[0]} ${c==o[0]?'selected':''}>${o[1]}</option>`).join('');
  sheet('⚙️ خيارات العرض — '+TY[T].n,`<label>شكل العرض</label><select id=vv>${op(VS,w.v)}</select><label>شكل الليمت في الشبكة</label><select id=vgs><option value=bars ${S.gls!='rings'?'selected':''}>▬ أشرطة (يوم وشهر)</option><option value=rings ${S.gls=='rings'?'selected':''}>◔ حلقات</option></select><label>مكان الرصيد في الكارت (عرض الشبكة)</label><select id=vbp>${op(BP,w.bp||'cur')}</select><label>الترتيب</label><select id=vo>${op(OS,w.o)}</select>${T=='client'?`<label>شكل ملخص وتقرير حساب المورد</label><select id=vss>${SSOPT.map(o=>`<option value=${o[0]} ${sdSup()==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`:''}<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type=checkbox id=vsv style="width:auto" ${S.vw&&S.vw[T]?'checked':''}> حفظ هذا الاختيار لقسم ${TY[T].n}</label><button class=btn onclick="vwSave('${T}')">تطبيق</button>`)}
@@ -714,9 +728,9 @@ const $=i=>document.getElementById(i),A=i=>S.acc.find(x=>x.id==i),isVis=a=>!!a&&
 const H=v=>S.hide?'••••':fmt(v);function tglH(){S.hide=!S.hide;render()}
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
 const ymd=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let LASTJ='',GST='off';const gIc=()=>({off:'☁️',ok:'☁️✓',sync:'🔄',auth:'☁️⚠️',err:'☁️❌'})[GST]||'☁️';
+let LASTJ='',LASTSIG='',LASTW=null,GST='off';const gIc=()=>({off:'☁️',ok:'☁️✓',sync:'🔄',auth:'☁️⚠️',err:'☁️❌'})[GST]||'☁️';
 const _sFilt=(k,v)=>(k=='upd'||k=='rev'||k=='dev'||k=='hide'||k=='dis'||k=='expM'||k=='lastBk')?undefined:v;
-const save=()=>{try{const j=JSON.stringify(S,_sFilt);if(j!==LASTJ){const f=LASTJ==='';LASTJ=j;if(!f){S.upd=Date.now();S.rev=(+S.rev||0)+1;if(window.GD&&GD.cfg&&GD.cfg.dev)S.dev=GD.cfg.dev;if(window.cloudDirty)cloudDirty()}}localStorage.setItem('db1',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{const j=JSON.stringify(S,_sFilt);if(j!==LASTJ){const f=LASTJ==='';LASTJ=j;if(!f){S.upd=Date.now();S.rev=(+S.rev||0)+1;if(window.GD&&GD.cfg&&GD.cfg.dev)S.dev=GD.cfg.dev;if(window.cloudDirty)cloudDirty()}}const sg=S.hide+'|'+S.expM+'|'+S.lastBk+'|'+S.dev+'|'+S.upd+'|'+S.rev+'|'+JSON.stringify(S.dis||{});if(j!==LASTW||sg!==LASTSIG){LASTW=j;LASTSIG=sg;localStorage.setItem('db1',JSON.stringify(S))}}catch(e){}};
 const sum=f=>S.acc.filter(f).reduce((s,a)=>s+a.bal,0);
 const prof=(sec,pre)=>S.tx.filter(x=>x.s==sec&&(!pre||x.d.startsWith(pre))).reduce((s,x)=>s+(x.p||0),0);
 const used=(w,pre)=>{let u=S.tx.filter(x=>x.t==w.id&&x.k!='adj'&&x.d.startsWith(pre)).reduce((s,x)=>s+x.b,0);
@@ -1548,8 +1562,8 @@ function dtRead(id,old){const e=$(id),v=e&&e.value,keepOld=old?{ts:old.ts,d:old.
 function msSnap(){const s={};Object.keys(S.ms||{}).forEach(m=>{if(S.ms[m]&&S.ms[m].a)s[m]=msDerive(m)});return s}
 function msApply(s){Object.keys(s).forEach(m=>{const e=S.ms[m];if(e&&e.a)e.v=r2(e.v+msDerive(m)-s[m])})}
 (()=>{const a0=addTx,r0=revG;addTx=function(o){const s=msSnap();a0(o);msApply(s)};revG=function(id){const s=msSnap(),r=r0(id);msApply(s);return r}})();
-function recalc(){try{srt();const cur={};S.acc.forEach(a=>cur[a.id]=a.bal);
- S.tx.forEach(x=>{const f=x.f&&A(x.f),t=x.t&&A(x.t);if(f)x.fa=r2(cur[f.id]);if(t)x.ta=r2(cur[t.id]);if(f)cur[f.id]=r2(cur[f.id]+(x.a||0));if(t)cur[t.id]=r2(cur[t.id]-(x.b||0));if(f)x.fb=r2(cur[f.id]);if(t)x.tb=r2(cur[t.id])})}catch(e){}}
+function recalc(){try{srt();const cur={},AM=new Map();S.acc.forEach(a=>{cur[a.id]=a.bal;AM.set(String(a.id),a)});
+ S.tx.forEach(x=>{const f=x.f&&AM.get(String(x.f)),t=x.t&&AM.get(String(x.t));if(f)x.fa=r2(cur[f.id]);if(t)x.ta=r2(cur[t.id]);if(f)cur[f.id]=r2(cur[f.id]+(x.a||0));if(t)cur[t.id]=r2(cur[t.id]-(x.b||0));if(f)x.fb=r2(cur[f.id]);if(t)x.tb=r2(cur[t.id])})}catch(e){}}
 let OE=0;
 function editO(id){const x=S.tx.find(y=>y.id==id);if(!x)return;askPin(()=>{const dir=x.t?'in':'out',ac=x.t||x.f,M=x.t?x.b:x.a,ttl={adj:'تعديل رصيد',exp:'مصروف',cap:'إدخال / إخراج نقدية'}[x.k];OE=id;
  sheet('✏️ تعديل: '+ttl,`<label>💰 المبلغ</label><input id=om class=big type=number inputmode=decimal value="${M}">${x.k=='adj'?`<label>الاتجاه</label><select id=od><option value=in ${dir=='in'?'selected':''}>⬇️ زيادة في الحساب</option><option value=out ${dir=='out'?'selected':''}>⬆️ نقص من الحساب</option></select>`:''}<label>الحساب</label><select id=oa>${S.acc.map(a=>`<option value=${a.id} ${a.id==ac?'selected':''}>${esc(a.name)}</option>`).join('')}</select>${x.k!='adj'?`<label>${x.k=='exp'?'بند المصروف':x.buy?'بيان البضاعة':'السبب'}</label><input id=onm value="${esc(x.nm||'')}">`:''}${x.k=='exp'?`<label>النوع</label><select id=osc><option value=shop ${x.sc=='shop'?'selected':''}>🏪 مصروف المحل</option><option value=me ${x.sc!='shop'?'selected':''}>👤 مصروفي</option></select>`:''}<label>ملاحظة</label><input id=on value="${esc(x.n||'')}">${dtBox('odt',x.ts)}<button class=btn onclick="saveO()">حفظ التعديل</button>`)})}
@@ -1626,7 +1640,7 @@ function bubUp(){try{trPurge()}catch(e){}let L=[];try{L=notes()}catch(e){try{con
  try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
  nw.slice(0,5).forEach(x=>nfSys(String(x.i+' '+x.t).replace(/<[^>]+>/g,'')))}
 setInterval(bubUp,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)bubUp()});window.addEventListener('focus',()=>bubUp());document.addEventListener('click',nfAsk,{once:true});setTimeout(bubUp,1500);
-(()=>{const r0=render;render=function(){r0.apply(this,arguments);bubUp()}})();
+(()=>{const r0=render;let _bt=0;render=function(){r0.apply(this,arguments);clearTimeout(_bt);_bt=setTimeout(bubUp,200)}})();
 /* ===== تعديل 30: تقرير الأصناف بالكلمات المفتاحية ===== */
 const KSTOP=new Set(['من','في','مع','او','و','حجم','نوع','شكل','لل','ال']),KSYN={كفر:'جراب',كفرات:'جراب',جرابات:'جراب',سكرينه:'اسكرينه',سكرين:'اسكرينه',اسكرين:'اسكرينه'};
 function kwTok(n){return norm(n||'').replace(/[\u064B-\u065F\u0640]/g,'').split(/[^\u0621-\u064Aa-z0-9]+/).map(t=>t.replace(/^ال(?=.{3,})/,'')).map(t=>KSYN[t]||t).filter(t=>t.length>=2&&!KSTOP.has(t)&&!/^\d+$/.test(t)&&!/^x?\d+x?$/.test(t))}
@@ -1998,18 +2012,18 @@ const API={
  async revs(id){let all=[],pt='';do{const r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'/revisions?pageSize=1000'+(pt?'&pageToken='+encodeURIComponent(pt):'')+'&fields=nextPageToken,revisions(id,modifiedTime,size)',{headers:gH()});if(!r.ok)break;const j=await r.json();all=all.concat(j.revisions||[]);pt=j.nextPageToken||''}while(pt);return all.reverse()},
  async getRev(fid,rid){const r=await fetch('https://www.googleapis.com/drive/v3/files/'+fid+'/revisions/'+rid+'?alt=media',{headers:gH()});if(!r.ok)throw new Error('rev '+r.status);return r.text()},
  async put(name,body,upd,id,rev){const meta={name,appProperties:{upd:String(upd),rev:String(rev||0),dev:String(GD.cfg.dev||'')}};if(!id)meta.parents=['appDataFolder'];const bd='b'+Date.now(),mp='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+bd+'--';
-  const r=await fetch('https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart&fields=id',{method:id?'PATCH':'POST',headers:Object.assign({'Content-Type':'multipart/related; boundary='+bd},gH()),body:mp});if(!r.ok)throw new Error('put '+r.status);return(await r.json()).id},
+  const r=await fetch('https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart&fields=id,modifiedTime,appProperties',{method:id?'PATCH':'POST',headers:Object.assign({'Content-Type':'multipart/related; boundary='+bd},gH()),body:mp});if(!r.ok)throw new Error('put '+r.status);const pj=await r.json();API._lp=pj;return pj.id},
  async del(id){await fetch('https://www.googleapis.com/drive/v3/files/'+id,{method:'DELETE',headers:gH()})}};
-function gLoad(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>no(new Error('تعذر تحميل مكتبة جوجل (تأكد من النت)'));document.head.appendChild(s)})}
+function gLoad(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();if(GD.lp)return GD.lp;return GD.lp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{GD.lp=null;no(new Error('تعذر تحميل مكتبة جوجل (تأكد من النت)'))};document.head.appendChild(s)})}
 async function gHash(s){return sha256Hex(String(s||'').trim().toLowerCase())}
-function gTok(interactive,prompt){return new Promise(async(ok,no)=>{if(GD.tok&&Date.now()<GD.exp-60000)return ok(GD.tok);if(!interactive)return no(new Error('auth'));
- try{await gLoad();const c=google.accounts.oauth2.initTokenClient({client_id:GD.cfg.cid,scope:'https://www.googleapis.com/auth/drive.appdata openid email',callback:async r=>{if(r.error)return no(new Error(r.error));
+function gTok(interactive,prompt){return new Promise((ok,no)=>{if(GD.tok&&Date.now()<GD.exp-60000)return ok(GD.tok);if(!interactive)return no(new Error('auth'));
+ const run=()=>{try{const c=google.accounts.oauth2.initTokenClient({client_id:GD.cfg.cid,scope:'https://www.googleapis.com/auth/drive.appdata openid email',callback:async r=>{if(r.error)return no(new Error(r.error));
   try{const u=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}}).then(x=>x.json());const em=(u&&u.email||'').trim().toLowerCase();
    if(!em)throw new Error('تعذر التحقق من البريد الإلكتروني');
    const oh=(OWNER_HASH||'').trim().toLowerCase(),bad=(oh&&(await gHash(em))!==oh)||(!oh&&GD.cfg.owner&&em!==GD.cfg.owner.toLowerCase());
    if(bad){try{google.accounts.oauth2.revoke(r.access_token)}catch(e){}gTokClr();GD.cfg.conn=0;gsave();return no(new Error('هذا الحساب غير مصرح له بالدخول'))}
    GD.cfg.owner=GD.cfg.owner||em;GD.cfg.hint=em}catch(e){if(OWNER_HASH||GD.cfg.owner){try{google.accounts.oauth2.revoke(r.access_token)}catch(_){}return no(e)}}
-  GD.tok=r.access_token;GD.exp=Date.now()+(r.expires_in||3600)*1e3;GD.cfg.conn=1;gsave();gTokSave();ok(GD.tok)},error_callback:e=>no(new Error((e&&e.type)||'popup'))});c.requestAccessToken(GD.cfg.hint&&!prompt?{prompt:'',hint:GD.cfg.hint}:{prompt:prompt||''})}catch(e){no(e)}})}
+  GD.tok=r.access_token;GD.exp=Date.now()+(r.expires_in||3600)*1e3;GD.cfg.conn=1;gsave();gTokSave();ok(GD.tok)},error_callback:e=>no(new Error((e&&e.type)||'popup'))});c.requestAccessToken(GD.cfg.hint&&!prompt?{prompt:'',hint:GD.cfg.hint}:{prompt:prompt||''})}catch(e){no(e)}};if(window.google&&google.accounts&&google.accounts.oauth2)run();else gLoad().then(run,no)})}
 function lkSet(on,msg,force){const e=document.getElementById('lk');if(!e)return;if(on&&!force&&!(location.protocol=='https:'&&GD.cfg.conn))return;clearTimeout(GD.lkT);if(!on){e.classList.remove('on','vis');return}e.classList.add('on');if(msg){const m=document.getElementById('lkm');if(m)m.textContent=msg;e.classList.add('vis')}else if(!e.classList.contains('vis')){const m=document.getElementById('lkm');if(m)m.textContent='جاري التحقق من الدرايف...';GD.lkT=setTimeout(()=>e.classList.add('vis'),1500)}}
 function netLockCheck(){if(location.protocol=='https:'&&!navigator.onLine){gSet('err');lkSet(true,'📡 مفيش اتصال بالإنترنت. الموقع مقفول لحد ما النت يرجع عشان مفيش أي عملية تضيع.',true);return true}return false}
 const gUpd=f=>+((f.appProperties||{}).upd||0),gRev=f=>+((f.appProperties||{}).rev||0);
@@ -2031,8 +2045,8 @@ async function gPush(api,files,main,snapRemote){
  const upd=S.upd||Date.now(),rev=S.rev||1;S.upd=upd;S.rev=rev;S.dev=GD.cfg.dev||'';
  const body=JSON.stringify(S);
  const id=await api.put('ledger.json',body,upd,main?main.id:0,rev);
- const chk=(await api.list()).find(f=>f.name=='ledger.json');if(!chk||chk.id!==id||gUpd(chk)!==upd)throw new Error('verify');
- GD.cfg.fid=id;GD.cfg.synced=upd;GD.cfg.syncedRev=rev;GD.cfg.syncedMod=chk.modifiedTime||'';gsave();try{await gVersions(api,files,body,upd)}catch(e){}}
+ const chk=(api._lp&&api._lp.id==id&&api._lp.appProperties)?api._lp:(await api.list()).find(f=>f.name=='ledger.json');if(!chk||chk.id!==id||gUpd(chk)!==upd)throw new Error('verify');
+ GD.cfg.fid=id;GD.cfg.synced=upd;GD.cfg.syncedRev=rev;GD.cfg.syncedMod=chk.modifiedTime||'';gsave();gVersions(api,files,body,upd).catch(()=>{})}
 function gIsSup(big,small){try{const bt=big.tx||[],st=small.tx||[];if(bt.length<=st.length)return false;if((big.acc||[]).length<(small.acc||[]).length||(big.trash||[]).length>(small.trash||[]).length)return false;const bm=new Map();bt.forEach(x=>bm.set(x.id+'|'+x.ts,x.a+'|'+x.b+'|'+(x.edts||0)));return st.every(x=>bm.get(x.id+'|'+x.ts)===(x.a+'|'+x.b+'|'+(x.edts||0)))}catch(e){return false}}
 function gConflictUI(rb,ru,lu){return new Promise(res=>{
  const o0=$('gcfo');if(o0)o0.remove();
@@ -2146,10 +2160,10 @@ async function syncCore(api){const files=await api.list(),main=files.find(f=>f.n
  if(localChanged){await gPush(api,files,main);return'up'}
  return'same'}
 async function gSync(manual){if(netLockCheck())return;if(!GD.cfg.cid||!GD.cfg.conn)return;if(GD.busy){GD.again=1;return}GD.lastChk=Date.now();GD.busy=1;gSet('sync');
- try{try{await gTok(manual)}catch(e){if(String(e&&e.message)=='auth'&&!manual&&Date.now()-(GD.silentAt||0)>60000){GD.silentAt=Date.now();await gTok(true)}else throw e}let r;for(let i=0;;i++){try{r=await syncCore(API);break}catch(e){if(String(e&&e.message)=='stale'&&i<3)continue;throw e}}if(r=='cancel'){gSet('auth');lkSet(true,'المزامنة اتلغت. اضغط حاول تاني.');if(manual)toast('تم الإغلاق بدون أي تغيير');return}GD.cfg.last=Date.now();gsave();gSet('ok');lkSet(false);if(manual)toast(r=='up'?'✓ تم رفع النسخة':r=='down'?'✓ تم تحميل نسخة الدرايف':'✓ كل شيء متزامن')}
+ try{try{await gTok(manual)}catch(e){if(String(e&&e.message)=='auth'&&!manual&&Date.now()-(GD.silentAt||0)>60000){GD.silentAt=Date.now();await gTok(true)}else throw e}let r;for(let i=0;;i++){try{r=await syncCore(API);break}catch(e){if(String(e&&e.message)=='stale'&&i<3)continue;throw e}}if(r=='cancel'){gSet('auth');lkSet(true,'المزامنة اتلغت. اضغط حاول تاني.');if(manual)toast('تم الإغلاق بدون أي تغيير');return}GD.lastOk=Date.now();GD.cfg.last=Date.now();gsave();gSet('ok');lkSet(false);if(manual)toast(r=='up'?'✓ تم رفع النسخة':r=='down'?'✓ تم تحميل نسخة الدرايف':'✓ كل شيء متزامن')}
  catch(e){let m=String(e&&e.message||e);if(/\b401\b/.test(m)){gTokClr();m='auth'}lkSet(true,m=='auth'||/popup/.test(m)?'محتاج دخول جوجل (مرة واحدة). اضغط في أي مكان.':'تعذرت المزامنة مع الدرايف ('+m.slice(0,40)+'). اضغط حاول تاني.');if(m=='auth'){gSet('auth');gArm()}else if(/popup/.test(m)){gSet('auth');GD.noArm=Date.now()+180000;if(!GD.fromTap&&manual)toast('اسمح بالنوافذ المنبثقة للموقع ثم اضغط ☁️ تاني')}else{gSet('err');if(manual&&!GD.fromTap)toast('تعذرت المزامنة: '+m.slice(0,60))}}finally{GD.busy=0;GD.fromTap=0;if(GD.again){GD.again=0;setTimeout(()=>gSync(false),300)}}}
-function gArm(){if(GD.armed||Date.now()<(GD.noArm||0))return;GD.armed=1;document.addEventListener('click',()=>{GD.armed=0;GD.fromTap=1;gSync(true)},{once:true,capture:true})}
-function cloudDirty(){if(netLockCheck())return;if(!GD.cfg.conn)return;clearTimeout(GD.t);GD.t=setTimeout(()=>gSync(false),0)}
+function gArm(){if(GD.armed||Date.now()<(GD.noArm||0))return;GD.armed=1;document.addEventListener('click',e=>{GD.armed=0;if(GD.busy||(e&&e.target&&e.target.closest&&e.target.closest('#lk')))return;GD.fromTap=1;gSync(true)},{once:true,capture:true})}
+function cloudDirty(){if(netLockCheck())return;if(!GD.cfg.conn)return;clearTimeout(GD.t);GD.t=setTimeout(()=>gSync(false),2000)}
 function gQuickCheck(force){if(netLockCheck())return;if(!GD.cfg.conn||!GD.cfg.cid||GD.busy||document.hidden)return;if(!GD.tok||Date.now()>=GD.exp-60000)return;const now=Date.now(),gap=force?2000:6000;if(now-(GD.lastChk||0)<gap)return;GD.lastChk=now;gSync(false)}
 async function gConnect(){const v=($('gcid')||{}).value;if(v)GD.cfg.cid=v.trim();if(!GD.cfg.cid)return toast('اكتب الـ Client ID أولًا');gsave();
  try{await gTok(true,'select_account');GD.cfg.conn=1;gsave();closeSh();await gSync(true)}catch(e){toast('تعذر تسجيل الدخول: '+(e.message||e).toString().slice(0,60))}}
@@ -2198,14 +2212,14 @@ async function gVers(){try{await gTok(true);const all=await API.list(),main=all.
 function gRestore(id){askPin(async()=>{if(!confirm('استعادة هذه النسخة مكان البيانات الحالية؟ (هتتحفظ نسخة محلية قبلها)'))return;try{await gTok(true);const d=JSON.parse(await API.get(id));gApplyData(d)}catch(e){toast('تعذرت الاستعادة: '+(e.message||e).toString().slice(0,60))}})}
 function gRestoreRev(fid,rid){askPin(async()=>{if(!confirm('استعادة هذا التعديل من سجل جوجل درايف مكان البيانات الحالية؟'))return;try{await gTok(true);const d=JSON.parse(await API.getRev(fid,rid));gApplyData(d)}catch(e){toast('تعذرت الاستعادة: '+(e.message||e).toString().slice(0,60))}})}
 function cloudUI(){const ok=location.protocol=='https:'||location.hostname=='localhost',c=GD.cfg,st={off:'غير متصل',ok:'متزامن ✓',sync:'جاري المزامنة...',auth:'محتاج تأكيد (اضغط أي مكان)',err:'تعذرت المزامنة / لا يوجد نت'}[GST];
- sheet('☁️ جوجل درايف · إصدار 27',(ok?'':'<div class=alert>⚠️ تسجيل الدخول بجوجل لا يعمل إلا لو التطبيق مفتوح من رابط https (بعد رفعه على الاستضافة). الآن مفتوح كملف.</div>')+
+ sheet('☁️ جوجل درايف · إصدار 29',(ok?'':'<div class=alert>⚠️ تسجيل الدخول بجوجل لا يعمل إلا لو التطبيق مفتوح من رابط https (بعد رفعه على الاستضافة). الآن مفتوح كملف.</div>')+
  locBkHtml()+
  `<p style="color:var(--mu);font-size:13px">بيحفظ نسخة تلقائيًا بعد كل تعديل في مجلد مخفي خاص بالتطبيق على درايفك، وبيحتفظ بآخر 5 نسخ.</p>
  <label>Google Client ID</label><input id=gcid value="${c.cid||''}" placeholder="xxxx.apps.googleusercontent.com" style="direction:ltr">
  ${c.conn?`<p>الحالة: <b>${st}</b>${c.last?'<br><small>آخر مزامنة: '+new Date(c.last).toLocaleString('ar-EG')+'</small>':''}</p><button class=btn onclick="askPin(()=>gSync(true))">🔄 مزامنة الآن</button><button class="btn g" onclick="gCopyHash()">🔒 نسخ بصمة حسابي (OWNER_HASH)</button><button class="btn g" onclick="askPin(()=>gVers())">🕘 النسخ السابقة / استعادة</button><button class="btn g" onclick="gSetCid()">💾 حفظ الـ Client ID</button><button class="btn d" onclick="gDisc()">⏏️ إلغاء الربط</button>`:`<button class=btn onclick="gConnect()">🔗 تسجيل الدخول بحساب جوجل</button>`}`)}
 async function gCopyHash(){if(!GD.cfg.hint)return toast('سجّل الدخول أولًا');const h=await gHash(GD.cfg.hint);copyNo(h);toast('✓ تم نسخ بصمة حسابك — ضعها في OWNER_HASH')}
 function gSetCid(){GD.cfg.cid=($('gcid').value||'').trim();gsave();toast('✓ تم الحفظ')}
-window.addEventListener('online',()=>{if(GD.cfg.conn)gSync(false);else lkSet(false)});window.addEventListener('offline',()=>netLockCheck());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(GD.cfg.conn&&((S.rev||0)>(GD.cfg.syncedRev||0)||(S.upd||0)>(GD.cfg.synced||0))){clearTimeout(GD.t);gSync(false)}}else{if(!netLockCheck()&&GD.cfg.conn){lkSet(true);gSync(false)}}});
+window.addEventListener('online',()=>{if(GD.cfg.conn)gSync(false);else lkSet(false)});window.addEventListener('offline',()=>netLockCheck());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(GD.cfg.conn&&!GD.busy&&((S.rev||0)>(GD.cfg.syncedRev||0)||(S.upd||0)>(GD.cfg.synced||0))){clearTimeout(GD.t);gSync(false)}}else{if(!netLockCheck()&&GD.cfg.conn){if(GD.busy||Date.now()-(GD.lastOk||0)<2500)return;lkSet(true);gSync(false)}}});
 
 /* ===== بوابة الدخول بحساب جوجل ===== */
 const GCID='';/* ← ضع هنا الـ Client ID بتاعك بعد إنشائه في Google Cloud (انظر README) */
@@ -2215,7 +2229,7 @@ function gateShow(){const g=document.getElementById('gate');if(!g)return;const n
 async function gateLogin(){const e=document.getElementById('gerr'),i=document.getElementById('gcid0');e.textContent='';if(i&&i.value.trim())GD.cfg.cid=i.value.trim();if(!GD.cfg.cid){e.textContent='اكتب الـ Client ID أولًا';if(i)i.style.display='';return}gsave();
  try{await gTok(true,'select_account');GD.cfg.conn=1;gsave();gateShow();await gSync(true)}catch(x){e.textContent='تعذر تسجيل الدخول: '+String((x&&x.message)||x).slice(0,80)}}
 gateShow();
-if(!netLockCheck()&&GD.cfg.conn){gSet('auth');lkSet(true);gSync(false)}
+if(!netLockCheck()&&GD.cfg.conn){gLoad().catch(()=>{});gSet('auth');lkSet(true);gSync(false)}
 setInterval(()=>{if(!netLockCheck()&&GD.cfg.conn&&!GD.busy&&!document.hidden&&$('sh').className!='on'&&GD.tok&&Date.now()<GD.exp-60000)gSync(false)},240000);
 if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
