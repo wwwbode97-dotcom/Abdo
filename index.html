@@ -2370,20 +2370,35 @@ gPull=async function(api,main,preData){
  setDirty(0);GD.cfg.rc=(S.tx||[]).length;gsave();
  return r;
 };
+var BADGE_T=null,BADGE_W=null,BADGE_D=null;
+function badgeEl(){let e=document.getElementById('syb');if(!e){e=document.createElement('div');e.id='syb';document.body.appendChild(e)}return e}
+function syncBadgeOff(){const e=badgeEl();e.className='';e.onclick=null;clearTimeout(BADGE_T);clearTimeout(BADGE_W)}
 function syncBadge(on,msg){
- let e=document.getElementById('syb');
- if(!e){e=document.createElement('div');e.id='syb';document.body.appendChild(e)}
- if(!on){e.className='';e.onclick=null;return}
+ const e=badgeEl();clearTimeout(BADGE_T);clearTimeout(BADGE_W);
+ if(!on){syncBadgeOff();return}
  e.textContent=msg||'☁️ بيزامن…';
  e.className='on'+(msg?' err':'');
- e.onclick=msg?function(){e.className='';GD.bg=0;gSync(true)}:null;
- if(msg)setTimeout(function(){if(e)e.className=''},9000);
+ e.onclick=msg?function(){syncBadgeOff();GD.bg=0;gSync(true)}:null;
+ if(msg){BADGE_T=setTimeout(function(){const x=badgeEl();if(x.className.indexOf('err')>=0)x.className=''},9000)}
+ else{BADGE_W=setTimeout(function(){const x=badgeEl();if(x.className==='on')syncBadge(1,'المزامنة واخدة وقت — اضغط للمحاولة')},8000)}
 }
+function syncBegin(){
+ clearTimeout(BADGE_D);clearTimeout(BADGE_W);
+ BADGE_D=setTimeout(function(){const e=badgeEl();if(e.className.indexOf('err')>=0)return;e.textContent='☁️ بيزامن…';e.className='on';e.onclick=null},1200);
+ BADGE_W=setTimeout(function(){const e=badgeEl();if(e.className==='on')syncBadge(1,'المزامنة واخدة وقت — اضغط للمحاولة')},8000);
+}
+function syncEnd(){clearTimeout(BADGE_D);clearTimeout(BADGE_W);const e=badgeEl();if(e.className.indexOf('err')<0)syncBadgeOff()}
 function syncNotice(msg){GD.bg=1;syncBadge(1,msg)}
+const _gSync0=gSync;
+gSync=async function(manual){
+ syncBegin();
+ try{return await _gSync0(manual)}
+ finally{syncEnd();GD.bg=0}
+};
 function lkOrNotice(msg){if(GD.bg)return syncNotice(msg);lkSet(true,msg)}
 gateShow();
 migUids();
-if(!netLockCheck()&&GD.cfg.conn){gLoad().catch(()=>{});gSet('auth');GD.bg=1;syncBadge(1);gSync(false)}
+if(!netLockCheck()&&GD.cfg.conn){gLoad().catch(()=>{});gSet('auth');GD.bg=1;gSync(false)}
 setInterval(()=>{if(!netLockCheck()&&GD.cfg.conn&&!GD.busy&&!document.hidden&&$('sh').className!='on'&&GD.tok&&Date.now()<GD.exp-60000)gSync(false)},240000);
 if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
