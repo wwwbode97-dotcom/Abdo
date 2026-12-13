@@ -2098,7 +2098,7 @@ async function gPull(api,main,preData){const d=preData||JSON.parse(await api.get
   if(typeof eAc=='function'&&$('eac'))eAc();
  }}catch(e){}}
 async function gPush(api,files,main,snapRemote,merged){
- if(main&&!merged){const _rn=gFileRows(main);if(_rn!=null&&gGuardDecide(gRowTotal(S),_rn))throw new Error('رفض الرفع: نسخة الدرايف فيها عمليات أكتر — لازم دمج')}
+ if(main&&!merged&&!(GD.forceReplace||GD.cfg.forceReplace)){const _rn=gFileRows(main);if(_rn!=null&&gGuardDecide(gRowTotal(S),_rn))throw new Error('رفض الرفع: نسخة الدرايف فيها عمليات أكتر — لازم دمج')}
  bkLocal('push');
  if(main){const cur=(await api.list()).find(f=>f.name=='ledger.json');if(!cur||cur.modifiedTime!==main.modifiedTime||gUpd(cur)!==gUpd(main)||gRev(cur)!==gRev(main))throw new Error('stale')}
  if(snapRemote&&main){try{const rbTxt=typeof snapRemote=='string'?snapRemote:await api.get(main.id),rb=JSON.parse(rbTxt);if(rb&&rb.acc)await api.put('v-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'-auto.json',rbTxt,gUpd(main)||rb.upd||Date.now(),0,gRev(main)||rb.rev||0)}catch(e){}}
@@ -2106,7 +2106,7 @@ async function gPush(api,files,main,snapRemote,merged){
  const sjNow=JSON.stringify(S,_sFilt);const body=JSON.stringify(S);
  const id=await api.put('ledger.json',body,upd,main?main.id:0,rev,(S.tx||[]).length,gRowTotal(S));
  const chk=(api._lp&&api._lp.id==id&&api._lp.appProperties)?api._lp:(await api.list()).find(f=>f.name=='ledger.json');if(!chk||chk.id!==id||gUpd(chk)!==upd)throw new Error('verify');
- GD.cfg.fid=id;GD.cfg.synced=upd;GD.cfg.syncedRev=rev;GD.cfg.syncedMod=chk.modifiedTime||'';gsave();GD.sj=sjNow;gVersions(api,files,body,upd).catch(()=>{})}
+ GD.cfg.fid=id;GD.cfg.synced=upd;GD.cfg.syncedRev=rev;GD.cfg.syncedMod=chk.modifiedTime||'';GD.forceReplace=0;GD.cfg.forceReplace=0;gsave();GD.sj=sjNow;gVersions(api,files,body,upd).catch(()=>{})}
 function gIsSup(big,small){try{const bt=big.tx||[],st=small.tx||[];if(bt.length<=st.length)return false;if((big.acc||[]).length<(small.acc||[]).length||(big.trash||[]).length>(small.trash||[]).length)return false;const bm=new Map();bt.forEach(x=>bm.set(x.id+'|'+x.ts,x.a+'|'+x.b+'|'+(x.edts||0)));return st.every(x=>bm.get(x.id+'|'+x.ts)===(x.a+'|'+x.b+'|'+(x.edts||0)))}catch(e){return false}}
 function gConflictUI(rb,ru,lu){return new Promise(res=>{
  const o0=$('gcfo');if(o0)o0.remove();
@@ -2222,9 +2222,9 @@ async function syncCore(api){const files=await api.list(),main=files.find(f=>f.n
  let localChanged=(lr>lsr)||(lu>ls);if(localChanged&&GD.sj&&JSON.stringify(S,_sFilt)===GD.sj){localChanged=false;GD.cfg.syncedRev=Math.max(GD.cfg.syncedRev||0,lr);GD.cfg.synced=Math.max(GD.cfg.synced||0,lu);gsave()}
  const remoteChanged=lsm?(rm!==lsm):(rr>lsr||ru>ls);
  if(!localChanged&&!remoteChanged){GD.cfg.synced=Math.max(GD.cfg.synced||0,ru);GD.cfg.syncedRev=Math.max(GD.cfg.syncedRev||0,rr);if(rm)GD.cfg.syncedMod=rm;gsave();GD.sj=JSON.stringify(S,_sFilt);return'same'}
- if(remoteChanged&&localChanged)return await gMergeFlow(api,files,main,lr,lu);
+ if(remoteChanged&&localChanged){if(GD.forceReplace||GD.cfg.forceReplace){await gPush(api,files,main,true,true);return'up'}return await gMergeFlow(api,files,main,lr,lu)}
  if(remoteChanged){const _rt=gFileRows(main);if(_rt!=null&&gRowTotal(S)>_rt)return await gMergeFlow(api,files,main,lr,lu);await gPull(api,main);return'down'}
- if(localChanged){if(await gGuard(api,main))return await gMergeFlow(api,files,main,lr,lu);await gPush(api,files,main);return'up'}
+ if(localChanged){if(!(GD.forceReplace||GD.cfg.forceReplace)&&await gGuard(api,main))return await gMergeFlow(api,files,main,lr,lu);await gPush(api,files,main);return'up'}
  return'same'}
 async function gSync(manual){if(netOff())return;if(!GD.cfg.cid||!GD.cfg.conn)return;if(GD.busy){GD.again=1;return}GD.lastChk=Date.now();GD.busy=1;gSet('sync');syncPill(true,'🔄 بيزامن...','sync');
  try{try{await gTok(manual)}catch(e){if(String(e&&e.message)=='auth'&&!manual&&Date.now()-(GD.silentAt||0)>60000){GD.silentAt=Date.now();await gTok(true)}else throw e}let r;for(let i=0;;i++){try{r=await syncCore(API);break}catch(e){if(String(e&&e.message)=='stale'&&i<3)continue;throw e}}if(r=='cancel'){gSet('auth');syncPill(true,'☁️ المزامنة اتلغت — اضغط للمحاولة','err');if(manual)toast('تم الإغلاق بدون أي تغيير');return}GD.lastOk=Date.now();GD.cfg.last=Date.now();gsave();gSet('ok');lkSet(false);syncPill(false);if(manual)toast(r=='up'?'✓ تم رفع النسخة':r=='down'?'✓ تم تحميل نسخة الدرايف':'✓ كل شيء متزامن')}
@@ -2257,7 +2257,16 @@ function locBkHtml(){const L=['db_prev','db_rescue'].map(locBkInfo).filter(Boole
    <button class="btn g" style="margin:0;padding:10px 14px;border:1px solid var(--ln);font-size:14px;white-space:nowrap" onclick="gDlLoc('${x.k}')">💾 تنزيل</button>
   </div>
  </div>`).join('')}
-function gApplyData(d){if(!d||!d.acc)throw new Error('ملف غير صالح');try{localStorage.setItem('db_before_restore',JSON.stringify(S))}catch(e){}migTx(d);S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});S.rev=Math.max(+S.rev||0,GD.cfg.syncedRev||0)+1;S.upd=Date.now();LASTJ='';save();render();closeSh();toast('✓ تمت الاستعادة بنجاح — جاري رفعها للدرايف');gSync(true)}
+function gApplyData(d){if(!d||!d.acc)throw new Error('ملف غير صالح');try{localStorage.setItem('db_before_restore',JSON.stringify(S))}catch(e){}migTx(d);
+ /*V74: الاستعادة استبدال مش دمج — العمليات اللي موجودة دلوقتي ومش في النسخة المستعادة بتتسجل محذوفة، فالتليفون التاني يشيلها بدل ما يرجّعها */
+ try{const now=isoNow(),dv=devId();d.txDel=Array.isArray(d.txDel)?d.txDel:[];
+  const keep=new Set((d.tx||[]).map(x=>x.uid)),delU=new Set([...(S.delUids||[]),...(d.delUids||[])]);
+  (S.tx||[]).forEach(x=>{if(x&&x.uid&&!keep.has(x.uid)){d.txDel=d.txDel.filter(z=>z.uid!==x.uid);d.txDel.push(txSlim(x,now,dv));delU.add(x.uid)}});
+  (S.txDel||[]).forEach(x=>{if(x&&x.uid&&!keep.has(x.uid)&&!d.txDel.some(z=>z.uid===x.uid))d.txDel.push(x)});
+  d.delUids=Array.from(delU);d.txDel=Array.from(new Map(d.txDel.filter(z=>z&&z.uid).map(z=>[z.uid,z])).values());
+  (d.tx||[]).forEach(x=>{if(x&&x.uid){x.updatedAt=now;x.rev=(+x.rev||0)+1;x.deviceId=dv}});
+ }catch(e){}
+ GD.forceReplace=1;GD.cfg.forceReplace=1;gsave();S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});S.rev=Math.max(+S.rev||0,GD.cfg.syncedRev||0)+1;S.upd=Date.now();LASTJ='';save();render();closeSh();toast('✓ تمت الاستعادة بنجاح — جاري رفعها للدرايف');gSync(true)}
 function gRestoreLoc(k){askPin(()=>{if(!confirm('استعادة النسخة المحفوظة على هذا الجهاز واعتمادها كأحدث نسخة ورفعها لجوجل درايف؟'))return;try{const d=JSON.parse(localStorage.getItem(k)||'null');gApplyData(d)}catch(e){toast('تعذرت الاستعادة: '+(e.message||e))}})}
 function gDlLoc(k){try{const data=localStorage.getItem(k);if(!data)return toast('غير موجودة');const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='local-backup-'+k+'-'+ymd()+'.json';l.click();toast('✓ تم تنزيل الملف')}catch(e){toast('تعذر التنزيل')}}
 async function gInspect(fid,rid,elId){const el=$(elId);if(el)el.textContent='⏳ جاري الفحص...';try{await gTok(true);const txt=rid?await API.getRev(fid,rid):await API.get(fid),d=JSON.parse(txt),tx=d.tx||[],last=tx[0];if(el)el.innerHTML=`<b style="color:var(--gr)">${tx.length} عملية</b>`+(last?` • آخر عملية: ${esc(last.d)} ${hm(last.ts)} (${fmt(last.a||last.b||0)} ج)`:'')}catch(e){if(el)el.textContent='تعذر الفحص'}}
