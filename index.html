@@ -519,7 +519,7 @@ function cfShow(x,g,m,prev){
  RW=x.raw||{},M=RW.M!=null?RW.M:Math.max(x.a,x.b),dd=(typeof supDir=='function')?supDir(x):'',pf=r2(x.p||0),
  verb=dd=='in'?'استلام':RW.k=='a'?'سحب':RW.k=='r'?'استلام':'تحويل',
  head=verb=='استلام'?'تم استلام مبلغ':verb=='سحب'?'تم سحب مبلغ':'تم تحويل مبلغ',
- nm=a=>esc(a.name),ic=(a,z)=>{const im=safeImg(a.img);return im?`<img src="${im}" style="width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;vertical-align:middle;display:inline-block">`:`<span style="font-size:${Math.round(z*.75)}px;line-height:1;vertical-align:middle">${esc(a.ic||(TY[a.ty]?TY[a.ty].i:'💼'))}</span>`},
+ nm=a=>esc(a.name),ic=(a,z)=>{const im=safeImg(icGet(a)||a.img);return im?`<img src="${im}" style="width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;vertical-align:middle;display:inline-block">`:`<span style="font-size:${Math.round(z*.75)}px;line-height:1;vertical-align:middle">${esc(a.ic||(TY[a.ty]?TY[a.ty].i:'💼'))}</span>`},
  bv=(a,v)=>a.ty=='client'?(v>.004?'عليه '+fmt(v):v<-.004?'له '+fmt(-v):'0'):fmt(v),
  cR=s=>`<span style="color:${R};font-weight:700">${s}</span>`,cG=s=>`<span style="color:${G};font-weight:700">${s}</span>`,
  sen=verb=='استلام'?`تم استلام <span dir=ltr>${fmt(M)}</span> من ${cR(nm(f))} في ${cG(nm(t))}`:`تم ${verb} <span dir=ltr>${fmt(M)}</span> من ${cR(nm(f))} إلى ${cG(nm(t))}`,
@@ -664,7 +664,7 @@ function accSumHtml(q,id){if(q.sup)return supSumHtml(q.sup,id);const m=sdCur();i
  else if(m==3)h=D.map(d=>`<div class="sdc sds"><div><b>${d.l}</b> ${fmt(d.m)} ج (${nO(d.n)})</div><div>${d.p<0?`خسرت فيها <b class=dn>${fmt(-d.p)}</b>`:d.p>0?`كسبت فيها <b class=up>${fmt(d.p)}</b>`:'مفيش ربح ولا خسارة'} ← الإجمالي <b>${fmt(d.t)}</b></div></div>`).join('')+`<div class="sdc sds" style="text-align:center">ربحك الكلي من الحساب ده: <b class="${cc(tp)}" dir=ltr>${sg(tp)}</b></div>`;
  else h=`<div class=sdhero><div>${LO}<b>${fmt(q.out)}</b></div><div>${LI}<b>${fmt(q.inn)}</b></div><div>ربحك الكلي<b class="${cc(tp)}">${sg(tp)}</b></div></div><div class=sdc style="padding:2px 12px">${D.map(d=>`<div class=rw><span>${d.l} — ${pl(d.p)}</span><b class="${cc(d.p)}" dir=ltr>${sg(d.p)}</b></div><div class=rw style="border-top:0;padding-top:0"><span>${tl(d.p)}</span><b dir=ltr>${fmt(d.t)}</b></div>`).join('')}</div>`;
  return h+(ex?`<div class=sdc style="padding:2px 12px">${ex}</div>`:'')}
-function gcPaint(){document.querySelectorAll('.gx[data-aid]').forEach(el=>{const a=A(+el.dataset.aid),im=a&&a.img;if(!im)return;logoCol(im).then(c=>{if(c)el.style.setProperty('--gc',c)})})}
+function gcPaint(){document.querySelectorAll('.gx[data-aid]').forEach(el=>{const a=A(+el.dataset.aid),im=a&&(icGet(a)||a.img);if(!im)return;logoCol(im).then(c=>{if(c)el.style.setProperty('--gc',c)})})}
 let _pt=null;const _render0=render;render=function(){_render0.apply(this,arguments);gcPaint();const t=V.tab;if(t=='exp'&&_pt!='exp'&&typeof expNew=='function'&&expSrcs().length)setTimeout(expNew,0);_pt=t};
 function cardV(a,v){if(v=='list')return card(a);const c=a.ty=='client',bl=`<div class=bal style="color:${!c&&a.bal<0?'#d93a3a':'var(--tx)'}">${fmt(c?-a.bal:a.bal)}${c?`<small>${a.bal>0?'دين عليه':a.bal<0?'دين عليا':''}</small>`:''}</div>`;
  if(v=='circle')return `<div class="cc${limWarn(a)?' lw':''}" onclick="detail(${a.id})">${ico(a)}${bl}<b>${esc(a.name)}</b></div>`;
@@ -1379,7 +1379,7 @@ function editTx(id){const x=S.tx.find(y=>y.id==id),r=x&&getRaw(x);if(!r)return a
 function dupTx(id){const x=S.tx.find(y=>y.id==id),r=x&&getRaw(x);if(!r)return;xfer(kk_(r),r.f0,r.ti,pre_(r))}
 function repeatLast(){const x=S.tx.find(y=>y.raw);if(!x)return toast('لا توجد عملية سابقة لتكرارها');dupTx(x.id)}
 function undoBar(g){const e=document.createElement('div');e.className='toast';e.innerHTML='✓ تم الحفظ &nbsp; <b style="color:var(--p);padding:4px 8px" id=ub>↩️ تراجع</b>';document.body.appendChild(e);$('ub').removeAttribute('id');e.querySelector('b').onclick=()=>{const x=S.tx.find(y=>y.g==g);if(x){revG(x.id);render();toast('↩️ تم التراجع')}e.remove()};setTimeout(()=>e.remove(),7000)}
-function accForm(id,ty){const a=id?A(id):{ty},v=k=>a[k]==null?'':esc(a[k]),w=ty=='wallet'||ty=='insta',m=ty=='machine';ICN={ty,ic:a.ic||'',img:a.img||'',col:a.col||''};
+function accForm(id,ty){const a=id?A(id):{ty},v=k=>a[k]==null?'':esc(a[k]),w=ty=='wallet'||ty=='insta',m=ty=='machine';ICN={ty,ic:a.ic||'',img:(icGet(a)||a.img)||'',col:a.col||''};
  sheet((id?'تعديل ':'إضافة ')+TY[ty].n,`<label>اسم الحساب</label><input id=an value="${v('name')}">
  ${m?`<label>الماكينة (مثل: فوري)</label><input id=ag value="${v('grp')}"><label>المندوب (اختياري)</label><input id=aa value="${v('agent')}"><label><input type=checkbox id=ne ${a.neg?'checked':''} style="width:auto"> يقبل الرصيد بالسالب (دفع فواتير بدون رصيد)</label>`:''}
  ${w?`<label>${ty=='wallet'?'نوع المحفظة (فودافون كاش...)':'البنك / النوع'}</label><input id=ak value="${v('kind')}" oninput="${id?'':`if(/فودافون/.test(this.value))$('afe').value=1;else if(this.value)$('afe').value=0`}"><label>الرقم</label><input id=ao value="${v('no')}" inputmode=tel><div class=row2><div><label>الليمت اليومي</label><input id=ad type=number value="${v('dl')}"></div><div><label>الليمت الشهري</label><input id=am2 type=number value="${v('ml')}"></div></div><div class=row2><div><label>مصاريف الخدمة الافتراضية</label><input id=afe type=number step=0.5 value="${id?defFee(a):(ty=='wallet'?1:0)}"></div><div><label>مستهلك من الليمت الشهري</label><input id=au type=number value="${a.u0&&a.u0.m==ymd().slice(0,7)?a.u0.v:''}"></div></div>`:''}
@@ -1388,7 +1388,7 @@ function newAccId(){let id=Math.floor(Date.now()/1000)*10000+Math.floor(Math.ran
 function newUid(p){return (p||'u')+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
 function migAccUid(obj){if(!obj||!Array.isArray(obj.acc))return;obj.delAccUids=obj.delAccUids||[];obj.acc.forEach(a=>{if(a&&!a.uid)a.uid='acc_l_'+a.id})}
 migAccUid(S);
-function saveA(id,ty){const n=$('an').value.trim();if(!n)return alert('اكتب الاسم');const a=id?A(id):{id:newAccId(),uid:newUid('acc'),ty,bal:+($('ab')||{}).value||0,call:ymd(),cd:ymd(),pend:[]};if(!a.uid)a.uid='acc_l_'+a.id;a.name=n;a.note=(($('anote_')||{}).value||'').trim();a.ic=ICN.ic;a.img=ICN.img;a.col=ICN.col;
+function saveA(id,ty){const n=$('an').value.trim();if(!n)return alert('اكتب الاسم');const a=id?A(id):{id:newAccId(),uid:newUid('acc'),ty,bal:+($('ab')||{}).value||0,call:ymd(),cd:ymd(),pend:[]};if(!a.uid)a.uid='acc_l_'+a.id;a.name=n;a.note=(($('anote_')||{}).value||'').trim();a.ic=ICN.ic;a.col=ICN.col;if(ICN.img)icSet(a.id,ICN.img);else if(ICO[a.id])icDel(a.id);delete a.img;
  if(ty=='machine'){a.grp=$('ag').value;a.agent=$('aa').value;a.neg=$('ne').checked}
  if(ty=='wallet'||ty=='insta'){a.kind=$('ak').value;a.no=$('ao').value;a.dl=+$('ad').value||0;a.ml=+$('am2').value||0;a.fee=+$('afe').value||0;const u=+$('au').value;if(u)a.u0={m:ymd().slice(0,7),v:u};else delete a.u0}if(!id)S.acc.push(a);closeSh();render()}
 const ACC_ALL=true;/* true: كل أنواع الحسابات تتلون، false: الموردين بس */
@@ -1445,7 +1445,7 @@ function imp(e){const f=e.target&&e.target.files&&e.target.files[0];if(!f)return
 const EM=['💵','💰','🏦','💳','👛','🪙','🏧','📱','📞','🧾','🧮','📊','📈','🏪','🛒','🎧','🔌','🔋','⌚','🖨️','🏠','🚗','👤','👥','🤝','⭐','🔥','💎','🎁','📦','🟢','🔴','🟣','🟠','🔵','🟡','❤️','💜','💙','💚','🧡','🏢','🚚','⚡','🌐','📡','🔑','🛡️'];
 const COL=['#2e7d32','#7b4bd6','#d6336c','#e8870e','#1f78c8','#0f5c63','#c0392b','#455a64'];
 let ICN={};
-function ico(a,s){const c=safeCol(a.col,(TY[a.ty]||{}).c),im=safeImg(a.img),i=im?`<img src="${im}">`:esc(a.ic||(TY[a.ty]||{}).i||'💼');return s?`<span class=si style="color:${c}">${i}</span>`:`<div class=ic style="background:${c}22">${i}</div>`}
+function ico(a,s){const c=safeCol(a.col,(TY[a.ty]||{}).c),im=safeImg(icGet(a)||a.img),i=im?`<img src="${im}">`:esc(a.ic||(TY[a.ty]||{}).i||'💼');return s?`<span class=si style="color:${c}">${i}</span>`:`<div class=ic style="background:${c}22">${i}</div>`}
 function iconUI(){return `<label>اللوجو</label><div id=ip style="display:flex;justify-content:center;margin-bottom:6px">${ico(ICN)}</div><div style="display:flex;gap:8px;margin-bottom:8px"><label class=fl style="flex:1;margin:0;cursor:pointer">📷 رفع صورة من الجهاز<input type=file accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange="pickImg(event)"></label><button type=button id=imgr class="btn d" style="width:auto;margin:0;padding:0 14px;${ICN.img?'':'display:none'}" onclick="clrImg()">🗑</button></div><label>شعارات جاهزة</label><div class=ig>${BR.map((b,i)=>`<div class=bgd onclick="pickB(${i})">${ico({ty:ICN.ty,ic:b[0],col:b[1]})}<small>${b[2]}</small></div>`).join('')}</div><label>رموز</label><div class=ig>${EM.map(e=>`<span onclick="pickI('${e}')">${e}</span>`).join('')}</div>
 <input id=ik placeholder="أو اكتب رمزًا / حرفًا من الكيبورد" oninput="pickI(this.value,1)" style="margin-top:6px">
 <label>لون اللوجو</label><div class=ig>${COL.map(c=>`<span class=cs style="background:${c}" onclick="pickC('${c}')"></span>`).join('')}<span class=cs style="background:#fff;border:1.5px dashed #999" onclick="pickC('')"></span></div>`}
@@ -2017,6 +2017,7 @@ const API={
  async getRev(fid,rid){const r=await fetch('https://www.googleapis.com/drive/v3/files/'+fid+'/revisions/'+rid+'?alt=media',{headers:gH()});if(!r.ok)throw new Error('rev '+r.status);return r.text()},
  async put(name,body,upd,id,rev){const meta={name,appProperties:{upd:String(upd),rev:String(rev||0),dev:String(GD.cfg.dev||'')}};if(!id)meta.parents=['appDataFolder'];const bd='b'+Date.now(),mp='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+bd+'--';
   const r=await fetch('https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart&fields=id,modifiedTime,appProperties',{method:id?'PATCH':'POST',headers:Object.assign({'Content-Type':'multipart/related; boundary='+bd},gH()),body:mp});if(!r.ok)throw new Error('put '+r.status);const pj=await r.json();API._lp=pj;return pj.id},
+ async meta(id){const r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id,name,modifiedTime,appProperties',{headers:gH()});if(!r.ok)throw new Error('meta '+r.status);return await r.json()},
  async del(id){await fetch('https://www.googleapis.com/drive/v3/files/'+id,{method:'DELETE',headers:gH()})}};
 function gLoad(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();if(GD.lp)return GD.lp;return GD.lp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{GD.lp=null;no(new Error('تعذر تحميل مكتبة جوجل (تأكد من النت)'))};document.head.appendChild(s)})}
 async function gHash(s){return sha256Hex(String(s||'').trim().toLowerCase())}
@@ -2044,13 +2045,13 @@ async function gPull(api,main,preData){const d=preData||JSON.parse(await api.get
   if(typeof eAc=='function'&&$('eac'))eAc();
  }}catch(e){}}
 async function gPush(api,files,main,snapRemote){
- if(main){const cur=(await api.list()).find(f=>f.name=='ledger.json');if(!cur||cur.modifiedTime!==main.modifiedTime||gUpd(cur)!==gUpd(main)||gRev(cur)!==gRev(main))throw new Error('stale')}
+ if(main&&!(files&&files.length===0)){const cur=(await api.list()).find(f=>f.name=='ledger.json');if(!cur||cur.modifiedTime!==main.modifiedTime||gUpd(cur)!==gUpd(main)||gRev(cur)!==gRev(main))throw new Error('stale')}
  if(snapRemote&&main){try{const rbTxt=typeof snapRemote=='string'?snapRemote:await api.get(main.id),rb=JSON.parse(rbTxt);if(rb&&rb.acc)await api.put('v-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'-auto.json',rbTxt,gUpd(main)||rb.upd||Date.now(),0,gRev(main)||rb.rev||0)}catch(e){}}
  const upd=S.upd||Date.now(),rev=S.rev||1;S.upd=upd;S.rev=rev;S.dev=GD.cfg.dev||'';
  const body=JSON.stringify(S);
  const id=await api.put('ledger.json',body,upd,main?main.id:0,rev);
  const chk=(api._lp&&api._lp.id==id&&api._lp.appProperties)?api._lp:(await api.list()).find(f=>f.name=='ledger.json');if(!chk||chk.id!==id||gUpd(chk)!==upd)throw new Error('verify');
- GD.cfg.fid=id;GD.cfg.synced=upd;GD.cfg.syncedRev=rev;GD.cfg.syncedMod=chk.modifiedTime||'';gsave();gVersions(api,files,body,upd).catch(()=>{})}
+ GD.cfg.fid=id;GD.cfg.synced=upd;GD.cfg.syncedRev=rev;GD.cfg.syncedMod=chk.modifiedTime||'';GD.cfg.lst={id:id,at:Date.now()};gsave();if(files&&files.length)gVersions(api,files,body,upd).catch(()=>{})}
 function gIsSup(big,small){try{const bt=big.tx||[],st=small.tx||[];if(bt.length<=st.length)return false;if((big.acc||[]).length<(small.acc||[]).length||(big.trash||[]).length>(small.trash||[]).length)return false;const bm=new Map();bt.forEach(x=>bm.set(x.id+'|'+x.ts,x.a+'|'+x.b+'|'+(x.edts||0)));return st.every(x=>bm.get(x.id+'|'+x.ts)===(x.a+'|'+x.b+'|'+(x.edts||0)))}catch(e){return false}}
 function gConflictUI(rb,ru,lu){return new Promise(res=>{
  const o0=$('gcfo');if(o0)o0.remove();
@@ -2232,6 +2233,57 @@ if(!GD.cfg.cid&&GCID){GD.cfg.cid=GCID;gsave()}
 function gateShow(){const g=document.getElementById('gate');if(!g)return;const need=location.protocol=='https:'&&!GD.cfg.conn;g.classList.toggle('on',need);const i=document.getElementById('gcid0');if(i)i.style.display=GD.cfg.cid?'none':''}
 async function gateLogin(){const e=document.getElementById('gerr'),i=document.getElementById('gcid0');e.textContent='';if(i&&i.value.trim())GD.cfg.cid=i.value.trim();if(!GD.cfg.cid){e.textContent='اكتب الـ Client ID أولًا';if(i)i.style.display='';return}gsave();
  try{await gTok(true,'select_account');GD.cfg.conn=1;gsave();gateShow();await gSync(true)}catch(x){e.textContent='تعذر تسجيل الدخول: '+String((x&&x.message)||x).slice(0,80)}}
+/* ===== v70: صور الحسابات في ملف منفصل + كاش قائمة الدريڤ ===== */
+var ICO=(function(){try{var o=JSON.parse(localStorage.getItem('icons'));return o&&typeof o=='object'?o:{}}catch(e){return{}}})();
+function icSave(){try{localStorage.setItem('icons',JSON.stringify(ICO))}catch(e){}}
+function setIconDirty(v){try{if(v)localStorage.setItem('icondirty','1');else localStorage.removeItem('icondirty')}catch(e){}}
+function iconDirty(){try{return localStorage.getItem('icondirty')==='1'}catch(e){return false}}
+function icGet(a){return a&&ICO[a.id]?(ICO[a.id].d||''):''}
+var ICPT=null;
+function icSet(id,d){if(!d)return;ICO[id]={d:d,u:Date.now()};icSave();setIconDirty(1);icPushSoon()}
+function icDel(id){if(!ICO[id])return;delete ICO[id];icSave();setIconDirty(1);icPushSoon()}
+function icPushSoon(){clearTimeout(ICPT);ICPT=setTimeout(function(){if(GD.cfg.conn)iconsSync(API,'push').catch(function(){})},600)}
+function migIcons(){
+ if(S.migI==='i70')return;
+ lsBak('db_imgbak');
+ var n=0;
+ (S.acc||[]).forEach(function(a){if(a.img){if(!ICO[a.id])ICO[a.id]={d:a.img,u:Date.now()};delete a.img;n++}});
+ icSave();S.migI='i70';LASTJ='';save();if(n)setIconDirty(1);
+}
+async function iconsSync(api,mode){
+ try{
+  if(mode=='push'){
+   if(!iconDirty())return;
+   var pid=GD.cfg.icid||0;
+   if(!pid){var pf=(await api.list()).filter(function(x){return x.name=='icons.json'})[0];if(pf){pid=pf.id;GD.cfg.icid=pid}}
+   var pbody=JSON.stringify(ICO),nid=await api.put('icons.json',pbody,Date.now(),pid,1);
+   GD.cfg.icid=nid;gsave();setIconDirty(0);
+   try{var pm=await api.meta(nid);GD.cfg.icmod=String(pm.modifiedTime||'');GD.cfg.icchk=Date.now();gsave()}catch(e){}
+   return;
+  }
+  var icid=GD.cfg.icid||0,meta=null;
+  var sess=GD.cfg.icsess||'';
+  var due=!Object.keys(ICO).length||sess!==DEV_ID()||(Date.now()-(+GD.cfg.icchk||0)>6e5);
+  if(due){GD.cfg.icsess=DEV_ID();gsave()}
+  if(icid&&due){try{meta=await api.meta(icid);GD.cfg.icchk=Date.now();gsave()}catch(e){icid=0;GD.cfg.icid=0;gsave()}}
+  if(!icid){
+   var fs=await api.list(),f=fs.filter(function(x){return x.name=='icons.json'})[0];
+   if(f){icid=f.id;GD.cfg.icid=icid;meta=f;gsave()}
+  }
+  var rm=meta?String(meta.modifiedTime||''):'';
+  if(icid&&rm&&rm!==(GD.cfg.icmod||'')){
+   var t=await api.get(icid),r=JSON.parse(t||'{}'),ch=0;
+   Object.keys(r).forEach(function(k){if(!ICO[k]||(r[k].u||0)>(ICO[k].u||0)){ICO[k]=r[k];ch++}});
+   if(ch){icSave();try{render()}catch(e){}}
+   GD.cfg.icmod=rm;gsave();
+  }
+  if(iconDirty()){
+   var body=JSON.stringify(ICO),id=await api.put('icons.json',body,Date.now(),icid,1);
+   GD.cfg.icid=id;gsave();setIconDirty(0);
+   try{var m2=await api.meta(id);GD.cfg.icmod=String(m2.modifiedTime||'');gsave()}catch(e){}
+  }
+ }catch(e){}
+}
 /* ===== v69: معرّف فريد + دمج اتحاد + فتح فوري ===== */
 function newUID(){try{return Date.now().toString(36)+'-'+crypto.randomUUID()}catch(e){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)}}
 function h36(s){let x=5381;for(let i=0;i<s.length;i++){x=((x<<5)+x+s.charCodeAt(i))>>>0}return x.toString(36)}
@@ -2313,9 +2365,14 @@ gSmartMerge=function(loc,rem){
  return M;
 };
 async function gPickMain(api){
+ const c=GD.cfg.lst;
+ if(c&&c.id&&Date.now()-(+c.at||0)<864e5){
+  try{const m=await api.meta(c.id);return{files:[],main:m,cached:1}}catch(e){GD.cfg.lst=0;gsave()}
+ }
  const files=await api.list(),L=files.filter(f=>f.name=='ledger.json');
  if(!L.length)return{files:files,main:null};
  L.sort((a,b)=>String(b.modifiedTime||'').localeCompare(String(a.modifiedTime||''))||(gUpd(b)-gUpd(a)));
+ GD.cfg.lst={id:L[0].id,at:Date.now()};gsave();
  return{files:files,main:L[0]};
 }
 syncCore=async function(api){
@@ -2393,11 +2450,11 @@ const _gSync0=gSync;
 gSync=async function(manual){
  syncBegin();
  try{return await _gSync0(manual)}
- finally{syncEnd();GD.bg=0}
+ finally{syncEnd();GD.bg=0;if(GD.cfg.conn)iconsSync(API).catch(function(){})}
 };
 function lkOrNotice(msg){if(GD.bg)return syncNotice(msg);lkSet(true,msg)}
 gateShow();
-migUids();
+migUids();migIcons();
 if(!netLockCheck()&&GD.cfg.conn){gLoad().catch(()=>{});gSet('auth');GD.bg=1;gSync(false)}
 setInterval(()=>{if(!netLockCheck()&&GD.cfg.conn&&!GD.busy&&!document.hidden&&$('sh').className!='on'&&GD.tok&&Date.now()<GD.exp-60000)gSync(false)},240000);
 if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
