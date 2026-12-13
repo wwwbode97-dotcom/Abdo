@@ -731,7 +731,7 @@ const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
 const ymd=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let LASTJ='',LASTSIG='',LASTW=null,GST='off';const gIc=()=>({off:'☁️',ok:'☁️✓',sync:'🔄',auth:'☁️⚠️',err:'☁️❌'})[GST]||'☁️';
 const _sFilt=(k,v)=>(k=='upd'||k=='rev'||k=='dev'||k=='hide'||k=='dis'||k=='expM'||k=='lastBk')?undefined:v;
-const save=()=>{try{const j=JSON.stringify(S,_sFilt);if(j!==LASTJ){const f=LASTJ==='';LASTJ=j;if(!f){S.upd=Date.now();S.rev=(+S.rev||0)+1;if(window.GD&&GD.cfg&&GD.cfg.dev)S.dev=GD.cfg.dev;if(window.cloudDirty)cloudDirty()}}const sg=S.hide+'|'+S.expM+'|'+S.lastBk+'|'+S.dev+'|'+S.upd+'|'+S.rev+'|'+JSON.stringify(S.dis||{});if(j!==LASTW||sg!==LASTSIG){LASTW=j;LASTSIG=sg;localStorage.setItem('db1',JSON.stringify(S))}}catch(e){}};
+const save=()=>{try{const j=JSON.stringify(S,_sFilt);if(j!==LASTJ){const f=LASTJ==='';LASTJ=j;if(!f){S.upd=Date.now();S.rev=(+S.rev||0)+1;if(window.GD&&GD.cfg&&GD.cfg.dev)S.dev=GD.cfg.dev}}const sg=S.hide+'|'+S.expM+'|'+S.lastBk+'|'+S.dev+'|'+S.upd+'|'+S.rev+'|'+JSON.stringify(S.dis||{});if(j!==LASTW||sg!==LASTSIG){LASTW=j;LASTSIG=sg;localStorage.setItem('db1',JSON.stringify(S))}}catch(e){}};
 const sum=f=>S.acc.filter(f).reduce((s,a)=>s+a.bal,0);
 const prof=(sec,pre)=>S.tx.filter(x=>x.s==sec&&(!pre||x.d.startsWith(pre))).reduce((s,x)=>s+(x.p||0),0);
 const used=(w,pre)=>{let u=S.tx.filter(x=>x.t==w.id&&x.k!='adj'&&x.d.startsWith(pre)).reduce((s,x)=>s+x.b,0);
@@ -776,7 +776,7 @@ function edFlush(){const e=window._EDK;window._EDK=null;if(!e)return;const left=
 /* عند الحذف: العملية تتشال من S.tx وتتسجل مقبرة (deleted:true) في S.txDel. عند التعديل (keep): الهوية بتتحفظ للنسخة الجديدة */
 function txRetire(gs,keep){const now=isoNow(),dv=devId();S.txDel=S.txDel||[];
  if(keep){if(window._EDK)edFlush();window._EDK={q:gs.map(y=>({uid:y.uid,createdAt:y.createdAt,rev:y.rev,k:y.k,d:y.d,ts:y.ts,f:!!y.f,t:!!y.t,used:0}))};setTimeout(edFlush,0);return}
- gs.forEach(y=>{if(y.uid)txTomb(y,now,dv)})}
+ gs.forEach(y=>{if(y.uid)txTomb(y,now,dv)});if(window.cloudDirty)cloudDirty(1)}
 function txStampNew(o){const now=isoNow(),z=edTake(o);
  if(z){o.uid=z.uid;o.createdAt=z.createdAt||now;o.rev=(+z.rev||0)+1}
  else if(o.uid&&!txIsDead(o.uid)){o.createdAt=o.createdAt||now;o.rev=(+o.rev||0)+1}
@@ -785,7 +785,7 @@ function txStampNew(o){const now=isoNow(),z=edTake(o);
 function bkLocal(tag,force){try{const now=Date.now();if(!force&&now-(+localStorage.getItem('db_pre_sync_at')||0)<300000)return;localStorage.setItem('db_pre_sync',JSON.stringify({at:now,tag:tag,data:S}));localStorage.setItem('db_pre_sync_at',String(now))}catch(e){}}
 function gGuardDecide(ln,rn){return (rn>0&&ln===0)||(rn>=4&&ln<rn/2)}
 /*V30-END*/
-function addTx(o){const pb={};[o.f,o.t].forEach(i=>{if(i&&A(i))pb[i]=A(i).bal});o.id=S.seq++;txStampNew(o);o.ts=o.ts||Date.now();o.d=o.d||ymd();o.a=o.a||0;o.b=o.b||0;o.p=o.p||0;if(o.f&&A(o.f))o.fb=r2(A(o.f).bal);if(o.t&&A(o.t))o.tb=r2(A(o.t).bal);S.tx.unshift(o);if(o.k!='set'){[o.f,o.t].forEach(i=>{if(i&&A(i))delete A(i).sv})}
+function addTx(o){const pb={};[o.f,o.t].forEach(i=>{if(i&&A(i))pb[i]=A(i).bal});o.id=S.seq++;txStampNew(o);if(window.cloudDirty)cloudDirty(1);o.ts=o.ts||Date.now();o.d=o.d||ymd();o.a=o.a||0;o.b=o.b||0;o.p=o.p||0;if(o.f&&A(o.f))o.fb=r2(A(o.f).bal);if(o.t&&A(o.t))o.tb=r2(A(o.t).bal);S.tx.unshift(o);if(o.k!='set'){[o.f,o.t].forEach(i=>{if(i&&A(i))delete A(i).sv})}
  if(o.f)A(o.f).bal-=o.a;if(o.t)A(o.t).bal+=o.b;if(o.f&&A(o.f))o.fa=r2(A(o.f).bal);if(o.t&&A(o.t))o.ta=r2(A(o.t).bal);
  [o.t,o.f].forEach(i=>{if(i)S.recent=[i,...S.recent.filter(x=>x!=i)].slice(0,8)});
  [o.f,o.t].forEach(i=>{const a=i&&A(i);if(a&&a.ty=='client'&&o.k!='set'&&o.k!='adj'&&(i in pb)&&r2(pb[i])!=0&&r2(a.bal)==0)autoSet(a)})}
@@ -1146,7 +1146,7 @@ function d3C(e,el){if(e.target.closest('span,b')&&!e.target.closest('select,inpu
 /* ===== تعديل 40: شاشة استلام من عميل / تحويل لعميل (تصميم لوحة الأرقام) ===== */
 const QT=['wallet','insta','machine'];
 function qOk(a){if(!a||a.ty=='drawer')return false;if(a.ty=='wallet'||a.ty=='insta')return true;return /كاشاوت|مشتريات/.test(String(a.name||'').replace(/[أإآ]/g,'ا').replace(/\s+/g,''))}
-function xfer(k,f,t,pre){if(window.netLockCheck&&netLockCheck())return;if(window.gQuickCheck)gQuickCheck(true);QX=null;QP=null;if(k=='r'||k=='s'){const d=k=='r'?f:t,v=k=='r'?t:f;if((!d||(A(d)||{}).ty=='drawer')&&(!v||qOk((A(v)||{})))&&first('drawer'))return xferQ(k,f,t,pre)}return xferOld(k,f,t,pre)}
+function xfer(k,f,t,pre){if(window.netLockCheck&&netLockCheck())return;QX=null;QP=null;if(k=='r'||k=='s'){const d=k=='r'?f:t,v=k=='r'?t:f;if((!d||(A(d)||{}).ty=='drawer')&&(!v||qOk((A(v)||{})))&&first('drawer'))return xferQ(k,f,t,pre)}return xferOld(k,f,t,pre)}
 function xferQ(k,f,t,pre){pre=pre||{};FE_MAN=0;XK=k;XON=true;EID=pre.eid||0;PS=pre.pr?(pre.pr>0?1:-1):1;CE=pre.man?1:0;XD=k=='r'?'in':'out';QP=null;
  const dr=first('drawer'),mu=mostUsedToday(k),vx=k=='r'?'t':'f',fx=k=='r'?'f':'t',pv0=k=='r'?t:f,
  V0=(pv0&&A(pv0)&&qOk(A(pv0)))?pv0:k=='r'?mostTo(dr,'r'):((mu&&A(mu)&&qOk(A(mu)))?mu:(first('wallet')||first('insta')||first('machine')));
@@ -1459,7 +1459,7 @@ function pend(id){const a=A(id);sheet('معلّقات '+esc(a.name),(a.pend||[])
  `<label>المبلغ المعلّق</label><input id=pa type=number inputmode=decimal><label>اسم الـ ATM</label><input id=pt2><label>التاريخ</label><input id=pd type=date value="${ymd()}"><button class=btn onclick="addP(${id})">تسجيل</button>`)}
 function addP(id){const m=+$('pa').value;if(!(m>0))return alert('اكتب المبلغ');A(id).pend.push({id:S.seq++,amt:m,atm:$('pt2').value||'—',d:$('pd').value});pend(id);render()}
 function endP(id,pid){A(id).pend=A(id).pend.filter(p=>p.id!=pid);pend(id);render()}
-function settle(id){if(window.netLockCheck&&netLockCheck())return;if(window.gQuickCheck)gQuickCheck(true);if(!id)return alert('أضف درجًا أولًا');const a=A(id);
+function settle(id){if(window.netLockCheck&&netLockCheck())return;if(!id)return alert('أضف درجًا أولًا');const a=A(id);
  sheet('تسوية '+esc(a.name),`<p>الرصيد في التطبيق: <b>${fmt(a.bal)}</b></p><label>الرصيد الفعلي (الجرد)</label><input id=sa type=number inputmode=decimal oninput=sd()><div id=sx></div>
  <label>ملاحظات</label><input id=snt placeholder="سبب العجز / الزيادة (اختياري)"><label>نوع التسوية</label><select id=st><option value=d>يومية</option><option value=m>شهرية</option><option value=o>في أي وقت</option></select><button class=btn onclick="saveS(${id})">تأكيد التسوية</button>`)}
 function sd(){const id=+$('f')?0:0;const a=A(document.querySelector('#sh .btn').getAttribute('onclick').match(/\d+/)[0]);const d=(+$('sa').value||0)-a.bal;
@@ -1863,7 +1863,7 @@ function expFixUI(){S.expFix=S.expFix||{shop:[],me:[]};const blk=(sc,t)=>{const 
 function expFixAdd(sc){const e=$('fx_'+sc),v=((e||{}).value||'').trim();if(!v)return;S.expFix=S.expFix||{shop:[],me:[]};const l=S.expFix[sc]=S.expFix[sc]||[];if(!l.includes(v))l.push(v);save();expFixUI()}
 function expFixDel(sc,i){const l=(S.expFix||{})[sc]||[];l.splice(i,1);save();expFixUI()}
 function expFixEdit(sc,i){const l=(S.expFix||{})[sc]||[],v=prompt('تعديل البند',l[i]);if(v==null)return;const t=v.trim();if(!t)return;l[i]=t;save();expFixUI()}
-function expNew(){if(window.netLockCheck&&netLockCheck())return;if(window.gQuickCheck)gQuickCheck(true);const dr=expSrcs();if(!dr.length)return alert('أضف حسابًا أولًا');
+function expNew(){if(window.netLockCheck&&netLockCheck())return;const dr=expSrcs();if(!dr.length)return alert('أضف حسابًا أولًا');
  const cats=['كهرباء','إيجار','مياه','نت','بوفيه','مواصلات','رواتب','صيانة'],rec=[...new Set(S.tx.filter(x=>x.k=='exp'&&x.nm).map(x=>x.nm))].slice(0,6);window.EXC=[...new Set(rec.concat(cats))].slice(0,12);
  sheet('💸 تسجيل مصروف',`<div class=ex><div id=esc class=exc style="margin-bottom:8px"></div><div class=exa><input id=ea type=text readonly inputmode=none tabindex=-1 placeholder="0" onfocus="this.blur()" onmousedown="event.preventDefault()"></div>
  <div class=exr><small>البند</small><input id=en placeholder="اكتب أو اختر" oninput="eCh()" autocomplete=off><i>🔍</i></div><div id=ech class=exc></div>
@@ -1989,7 +1989,7 @@ function buySrcs(){const o={drawer:0,wallet:1,insta:2,machine:3,client:4};return
 function buyOpts(){const G=[['drawer','💵 الدرج'],['wallet','👛 كاش / محافظ'],['insta','💳 انستا'],['machine','🏧 المكن'],['client','🏭 الموردين']],l=buySrcs(),bv=q=>q.ty=='client'?(q.bal>.004?'عليه '+fmt(q.bal):q.bal<-.004?'له '+fmt(-q.bal):'متسدد'):fmt(q.bal),op=q=>`<option value=${q.id}>${esc(q.name)} (${bv(q)})</option>`;
  return G.map(g=>{const z=l.filter(q=>q.ty==g[0]);return z.length?`<optgroup label="${g[1]}">${z.map(op).join('')}</optgroup>`:''}).join('')}
 function buyHint(){const a=A(+$('ed').value),h=$('bhn');if(h)h.textContent=a&&a.ty=='client'?'🏭 المبلغ هيتسجّل دين عليك لحساب المورد ده (رصيده بينزل)':''}
-function buyNew(){if(window.netLockCheck&&netLockCheck())return;if(window.gQuickCheck)gQuickCheck(true);if(!buySrcs().length)return alert('أضف حسابًا أولًا (درج أو محفظة أو مورد)');
+function buyNew(){if(window.netLockCheck&&netLockCheck())return;if(!buySrcs().length)return alert('أضف حسابًا أولًا (درج أو محفظة أو مورد)');
  const rec=[...new Set(S.tx.filter(x=>x.k=='cap'&&x.buy&&x.nm).map(x=>x.nm))].slice(0,8);window.EXMODE='buy';window.EXC=[...new Set(rec.concat(['اكسسوارات','شواحن','كفرات','سماعات','خطوط وكروت']))].slice(0,10);
  sheet('🛒 تسجيل مشتريات',`<div class=ex><div class=exa><input id=ea type=text readonly inputmode=none tabindex=-1 placeholder="0" onfocus="this.blur()" onmousedown="event.preventDefault()"></div>
  <div class=exr><small>البضاعة</small><input id=en placeholder="اكتب أو اختر" oninput="eCh()" autocomplete=off><i>🔍</i></div><div id=ech class=exc></div>
@@ -2005,7 +2005,7 @@ function buySave(){if(window.netLockCheck&&netLockCheck())return;const m=+$('ea'
  const o={k:'cap',cap:'out',buy:1,f:id,a:m,nm,n};if(d!=ymd()){o.d=d;o.ts=new Date(d+'T12:00').getTime()}
  addTx(o);V.bm=d.slice(0,7);V.ball=0;closeSh();render();toast('✓ تم تسجيل المشتريات وخصمها من '+a.name+(a.ty=='client'?' — اتسجّل دين للمورد':' (رأس المال)'))}
 /* ---- إدخال / إخراج نقدية ---- */
-function capUI(k,v){if(window.netLockCheck&&netLockCheck())return;if(window.gQuickCheck)gQuickCheck(true);k=k||'in';const dr=S.acc.filter(a=>a.ty=='drawer');if(!dr.length)return alert('أضف درجًا أولًا');
+function capUI(k,v){if(window.netLockCheck&&netLockCheck())return;k=k||'in';const dr=S.acc.filter(a=>a.ty=='drawer');if(!dr.length)return alert('أضف درجًا أولًا');
  const R={in:['إضافة رأس مال','قرض / سلفة','إيداع آخر'],out:['سحب جزء من المحل','سحب شخصي','تسوية','إخراج آخر']},last=S.tx.filter(x=>x.k=='cap').slice(0,5);
  sheet('🏦 إدخال / إخراج نقدية',`<div class=seg><b class="${k=='in'?'on':''}" onclick="capUI('in',$('ca').value)">➕ إدخال نقدية</b><b class="${k=='out'?'on':''}" onclick="capUI('out',$('ca').value)">➖ إخراج نقدية</b></div><label>💰 المبلغ</label><input id=ca class=big type=number inputmode=decimal placeholder=0 value="${v||''}"><label>${k=='in'?'يدخل إلى':'يخرج من'}</label><select id=cd>${dr.map(a=>`<option value=${a.id}>${esc(a.name)} (${fmt(a.bal)})</option>`).join('')}</select><label>السبب</label><select id=cr>${R[k].map(r=>`<option>${r}</option>`).join('')}</select><label>ملاحظات</label><input id=cn><button class=btn onclick="capSave('${k}')">حفظ</button><button class="btn g" onclick="closeSh();V.tab='rep';render();scrollTo(0,0)">📊 تقرير الإدخال والإخراج</button>${last.length?'<b style="display:block;margin-top:12px">آخر الحركات</b>'+last.map(row).join(''):''}`)}
 function capSave(k){if(window.netLockCheck&&netLockCheck())return;const m=+$('ca').value,id=+$('cd').value,nm=$('cr').value,n=$('cn').value.trim(),a=A(id);if(!(m>0))return alert('اكتب المبلغ');if(k=='out'&&a.bal<m&&!confirm('رصيد '+a.name+' أقل من المبلغ. متابعة؟'))return;if(!chkDupTx({k:'cap',cap:k,id,m}))return;addTx(k=='in'?{k:'cap',cap:'in',t:id,b:m,nm,n}:{k:'cap',cap:'out',f:id,a:m,nm,n});closeSh();render();toast('✓ تم التسجيل')}
@@ -2072,6 +2072,7 @@ function gTok(interactive,prompt){return new Promise((ok,no)=>{if(GD.tok&&Date.n
 function lkSet(on,msg,force){const e=document.getElementById('lk');if(!e)return;if(on&&!force&&!(location.protocol=='https:'&&GD.cfg.conn))return;clearTimeout(GD.lkT);if(!on){e.classList.remove('on','vis');return}e.classList.add('on');if(msg){const m=document.getElementById('lkm');if(m)m.textContent=msg;e.classList.add('vis')}else if(!e.classList.contains('vis')){const m=document.getElementById('lkm');if(m)m.textContent='جاري التحقق من الدرايف...';GD.lkT=setTimeout(()=>e.classList.add('vis'),1500)}}
 const LOCK_OFFLINE=false;/* true = يرجّع قفل الشاشة كامل لما النت يقطع */
 function syncPill(on,txt,mode){const e=document.getElementById('syp');if(!e)return;clearTimeout(GD.sypT);if(!on){e.className='';return}const show=()=>{e.textContent=txt||'';e.className='on '+(mode||'')};if(mode=='sync')GD.sypT=setTimeout(show,400);else show()}
+(function(){const AMT={am:1,ea:1,ca:1,sa:1,om:1,plm:1,sb:1};document.addEventListener('input',e=>{const t=e.target;if(!t||!AMT[t.id]||t.dataset.qc)return;const sh=document.getElementById('sh');if(!sh||!sh.contains(t))return;t.dataset.qc=1;clearTimeout(GD.qcT);GD.qcT=setTimeout(()=>{if(window.gQuickCheck)gQuickCheck(true)},500)},true)})();
 function sypTap(){if(GD.busy)return;GD.fromTap=1;gSync(true)}
 function netOff(){const off=location.protocol=='https:'&&!navigator.onLine;if(off){gSet('err');syncPill(true,'📡 مفيش نت — الشغل محفوظ على الجهاز وهيتزامن لما النت يرجع','off')}return off}
 function netLockCheck(){if(!netOff())return false;if(LOCK_OFFLINE){lkSet(true,'📡 مفيش اتصال بالإنترنت. الموقع مقفول لحد ما النت يرجع عشان مفيش أي عملية تضيع.',true);return true}return false}
@@ -2080,8 +2081,8 @@ async function gVersions(api,files,body,upd){const vs=files.filter(f=>f.name.sta
  if(!vs[0]||Date.now()-new Date(vs[0].modifiedTime).getTime()>6*36e5){await api.put('v-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json',body,upd,0)}
  for(const f of vs.slice(4))await api.del(f.id)}
 function locSavePrev(dObj){try{const cur=JSON.stringify(dObj),oldP=localStorage.getItem('db_prev');if(oldP){const dp=JSON.parse(oldP),dr=JSON.parse(localStorage.getItem('db_rescue')||'null');if(!dr||((dp.tx||[]).length>=(dr.tx||[]).length))localStorage.setItem('db_rescue',oldP)}const dr2=JSON.parse(localStorage.getItem('db_rescue')||'null');if(!dr2||((dObj.tx||[]).length>=(dr2.tx||[]).length))localStorage.setItem('db_rescue',cur);localStorage.setItem('db_prev',cur)}catch(e){}}
-async function gPull(api,main,preData){const d=preData||JSON.parse(await api.get(main.id));if(!docOk(d))throw new Error('ملف غير صالح');bkLocal('pull',true);locSavePrev(S);const _mg=d.tx.some(x=>!x.uid||!x.updatedAt);
- migTx(d);S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});migAccUid(S);const rRev=Math.max(gRev(main),(+d.rev||0));if(rRev)S.rev=rRev;LASTJ='';save();GD.cfg.synced=gUpd(main)||(+d.upd||0);GD.cfg.syncedRev=S.rev||0;GD.cfg.syncedMod=main.modifiedTime||'';GD.cfg.fid=main.id;gsave();if(_mg){S.rev=(+S.rev||0)+1;S.upd=Date.now();LASTJ='';save();GD.again=1}render();
+async function gPull(api,main,preData){const d=preData||JSON.parse(await api.get(main.id));if(!docOk(d))throw new Error('ملف غير صالح');const _mg=d.tx.some(x=>!x.uid||!x.updatedAt);migTx(d);if(JSON.stringify(d,_sFilt)===JSON.stringify(S,_sFilt)){S.rev=Math.max(S.rev||0,gRev(main),+d.rev||0);LASTJ='';save();GD.cfg.synced=gUpd(main)||(+d.upd||0);GD.cfg.syncedRev=S.rev||0;GD.cfg.syncedMod=main.modifiedTime||'';GD.cfg.fid=main.id;gsave();GD.sj=JSON.stringify(S,_sFilt);return}bkLocal('pull',true);locSavePrev(S);
+ migTx(d);S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});migAccUid(S);const rRev=Math.max(gRev(main),(+d.rev||0));if(rRev)S.rev=rRev;LASTJ='';save();GD.cfg.synced=gUpd(main)||(+d.upd||0);GD.cfg.syncedRev=S.rev||0;GD.cfg.syncedMod=main.modifiedTime||'';GD.cfg.fid=main.id;gsave();if(_mg){S.rev=(+S.rev||0)+1;S.upd=Date.now();LASTJ='';save();GD.again=1}else GD.sj=JSON.stringify(S,_sFilt);render();
  try{if($('sh')&&$('sh').className=='on'){
   const chkIds=[];['f','t','ed','cd'].forEach(k=>{const el=$(k);if(el&&+el.value)chkIds.push(+el.value)});
   if(chkIds.some(i=>!A(i))){closeSh();toast('⚠️ تم إغلاق النموذج لأن الحساب المختار تم حذفه من جهاز آخر');return}
@@ -2094,10 +2095,10 @@ async function gPush(api,files,main,snapRemote,merged){
  if(main){const cur=(await api.list()).find(f=>f.name=='ledger.json');if(!cur||cur.modifiedTime!==main.modifiedTime||gUpd(cur)!==gUpd(main)||gRev(cur)!==gRev(main))throw new Error('stale')}
  if(snapRemote&&main){try{const rbTxt=typeof snapRemote=='string'?snapRemote:await api.get(main.id),rb=JSON.parse(rbTxt);if(rb&&rb.acc)await api.put('v-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'-auto.json',rbTxt,gUpd(main)||rb.upd||Date.now(),0,gRev(main)||rb.rev||0)}catch(e){}}
  const upd=S.upd||Date.now(),rev=S.rev||1;S.upd=upd;S.rev=rev;S.dev=GD.cfg.dev||'';
- const body=JSON.stringify(S);
+ const sjNow=JSON.stringify(S,_sFilt);const body=JSON.stringify(S);
  const id=await api.put('ledger.json',body,upd,main?main.id:0,rev,(S.tx||[]).length);
  const chk=(api._lp&&api._lp.id==id&&api._lp.appProperties)?api._lp:(await api.list()).find(f=>f.name=='ledger.json');if(!chk||chk.id!==id||gUpd(chk)!==upd)throw new Error('verify');
- GD.cfg.fid=id;GD.cfg.synced=upd;GD.cfg.syncedRev=rev;GD.cfg.syncedMod=chk.modifiedTime||'';gsave();gVersions(api,files,body,upd).catch(()=>{})}
+ GD.cfg.fid=id;GD.cfg.synced=upd;GD.cfg.syncedRev=rev;GD.cfg.syncedMod=chk.modifiedTime||'';gsave();GD.sj=sjNow;gVersions(api,files,body,upd).catch(()=>{})}
 function gIsSup(big,small){try{const bt=big.tx||[],st=small.tx||[];if(bt.length<=st.length)return false;if((big.acc||[]).length<(small.acc||[]).length||(big.trash||[]).length>(small.trash||[]).length)return false;const bm=new Map();bt.forEach(x=>bm.set(x.id+'|'+x.ts,x.a+'|'+x.b+'|'+(x.edts||0)));return st.every(x=>bm.get(x.id+'|'+x.ts)===(x.a+'|'+x.b+'|'+(x.edts||0)))}catch(e){return false}}
 function gConflictUI(rb,ru,lu){return new Promise(res=>{
  const o0=$('gcfo');if(o0)o0.remove();
@@ -2196,7 +2197,7 @@ async function gMergeFlow(api,files,main,lr,lu){
  const ru=gUpd(main),rr=gRev(main),rm=main.modifiedTime||'';
  const rbTxt=await api.get(main.id);let rb=null;try{rb=JSON.parse(rbTxt)}catch(e){rb=null}
  if(!docOk(rb))throw new Error('ملف الدرايف غير صالح — اتلغى الدمج والرفع');
- if(JSON.stringify(rb,_sFilt)===JSON.stringify(S,_sFilt)){S.rev=Math.max(lr,rr,+rb.rev||0);LASTJ='';save();GD.cfg.synced=Math.max(ru,lu);GD.cfg.syncedRev=S.rev||0;GD.cfg.syncedMod=rm;gsave();return'same'}
+ if(JSON.stringify(rb,_sFilt)===JSON.stringify(S,_sFilt)){S.rev=Math.max(lr,rr,+rb.rev||0);LASTJ='';save();GD.cfg.synced=Math.max(ru,lu);GD.cfg.syncedRev=S.rev||0;GD.cfg.syncedMod=rm;gsave();GD.sj=JSON.stringify(S,_sFilt);return'same'}
  bkLocal('merge',true);locSavePrev(S);
  S=gSmartMerge(S,rb);
  S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});
@@ -2210,9 +2211,9 @@ async function gGuard(api,main){const ln=(S.tx||[]).length;let rn=(main.appPrope
 async function syncCore(api){const files=await api.list(),main=files.find(f=>f.name=='ledger.json'),lu=S.upd||0,lr=S.rev||0,ls=GD.cfg.synced||0,lsr=GD.cfg.syncedRev||0,lsm=GD.cfg.syncedMod||'';
  if(!main){await gPush(api,files,null);return'up'}
  const ru=gUpd(main),rr=gRev(main),rm=main.modifiedTime||'';
- const localChanged=(lr>lsr)||(lu>ls);
+ let localChanged=(lr>lsr)||(lu>ls);if(localChanged&&GD.sj&&JSON.stringify(S,_sFilt)===GD.sj){localChanged=false;GD.cfg.syncedRev=Math.max(GD.cfg.syncedRev||0,lr);GD.cfg.synced=Math.max(GD.cfg.synced||0,lu);gsave()}
  const remoteChanged=lsm?(rm!==lsm):(rr>lsr||ru>ls);
- if(!localChanged&&!remoteChanged){GD.cfg.synced=Math.max(ls,ru);GD.cfg.syncedRev=Math.max(lsr,rr);if(rm)GD.cfg.syncedMod=rm;gsave();return'same'}
+ if(!localChanged&&!remoteChanged){GD.cfg.synced=Math.max(GD.cfg.synced||0,ru);GD.cfg.syncedRev=Math.max(GD.cfg.syncedRev||0,rr);if(rm)GD.cfg.syncedMod=rm;gsave();GD.sj=JSON.stringify(S,_sFilt);return'same'}
  if(remoteChanged&&localChanged)return await gMergeFlow(api,files,main,lr,lu);
  if(remoteChanged){await gPull(api,main);return'down'}
  if(localChanged){if(await gGuard(api,main))return await gMergeFlow(api,files,main,lr,lu);await gPush(api,files,main);return'up'}
@@ -2224,9 +2225,10 @@ async function gSync(manual){if(netOff())return;if(!GD.cfg.cid||!GD.cfg.conn)ret
  if(m=='auth'){gSet('auth');if(hard){lkSet(true,'محتاج دخول جوجل (مرة واحدة). اضغط في أي مكان.');gArm()}else syncPill(true,'☁️⚠️ محتاج دخول جوجل — اضغط هنا','err')}
  else if(/popup/.test(m)){gSet('auth');GD.noArm=Date.now()+180000;if(hard)lkSet(true,'محتاج دخول جوجل (مرة واحدة). اضغط في أي مكان.');else syncPill(true,'☁️⚠️ اسمح بالنوافذ المنبثقة ثم اضغط هنا','err');if(!GD.fromTap&&manual)toast('اسمح بالنوافذ المنبثقة للموقع ثم اضغط ☁️ تاني')}
  else{gSet('err');if(hard)lkSet(true,'تعذرت المزامنة مع الدرايف ('+m.slice(0,40)+'). اضغط حاول تاني.');else syncPill(true,'☁️❌ تعذرت المزامنة ('+m.slice(0,40)+') — اضغط للمحاولة','err');if(manual&&!GD.fromTap)toast('تعذرت المزامنة: '+m.slice(0,60))}}
-finally{GD.busy=0;GD.fromTap=0;if(GD.again){GD.again=0;setTimeout(()=>gSync(false),300)}}}
+finally{GD.busy=0;GD.fromTap=0;if(GD.again){GD.again=0;if(gDirty())setTimeout(()=>gSync(false),300)}}}
 function gArm(){if(GD.armed||Date.now()<(GD.noArm||0))return;GD.armed=1;document.addEventListener('click',e=>{GD.armed=0;if(GD.busy||(e&&e.target&&e.target.closest&&e.target.closest('#lk')))return;GD.fromTap=1;gSync(true)},{once:true,capture:true})}
-function cloudDirty(){if(netOff())return;if(!GD.cfg.conn)return;clearTimeout(GD.t);GD.t=setTimeout(()=>gSync(false),2000)}
+function gDirty(){if(!((S.rev||0)>(GD.cfg.syncedRev||0)||(S.upd||0)>(GD.cfg.synced||0)))return false;if(GD.sj&&JSON.stringify(S,_sFilt)===GD.sj)return false;return true}
+function cloudDirty(fast){if(netOff())return;if(!GD.cfg.conn)return;clearTimeout(GD.t);GD.t=setTimeout(()=>gSync(false),fast?120:2000)}
 function gQuickCheck(force){if(netOff())return;if(!GD.cfg.conn||!GD.cfg.cid||GD.busy||document.hidden)return;if(!GD.tok||Date.now()>=GD.exp-60000)return;const now=Date.now(),gap=force?2000:6000;if(now-(GD.lastChk||0)<gap)return;GD.lastChk=now;gSync(false)}
 async function gConnect(){const v=($('gcid')||{}).value;if(v)GD.cfg.cid=v.trim();if(!GD.cfg.cid)return toast('اكتب الـ Client ID أولًا');gsave();
  try{await gTok(true,'select_account');GD.cfg.conn=1;gsave();closeSh();await gSync(true)}catch(e){toast('تعذر تسجيل الدخول: '+(e.message||e).toString().slice(0,60))}}
@@ -2283,7 +2285,7 @@ function cloudUI(){const ok=location.protocol=='https:'||location.hostname=='loc
  ${c.conn?`<p>الحالة: <b>${st}</b>${c.last?'<br><small>آخر مزامنة: '+new Date(c.last).toLocaleString('ar-EG')+'</small>':''}</p><button class=btn onclick="askPin(()=>gSync(true))">🔄 مزامنة الآن</button><button class="btn g" onclick="gCopyHash()">🔒 نسخ بصمة حسابي (OWNER_HASH)</button><button class="btn g" onclick="askPin(()=>gVers())">🕘 النسخ السابقة / استعادة</button><button class="btn g" onclick="gSetCid()">💾 حفظ الـ Client ID</button><button class="btn d" onclick="gDisc()">⏏️ إلغاء الربط</button>`:`<button class=btn onclick="gConnect()">🔗 تسجيل الدخول بحساب جوجل</button>`}`)}
 async function gCopyHash(){if(!GD.cfg.hint)return toast('سجّل الدخول أولًا');const h=await gHash(GD.cfg.hint);copyNo(h);toast('✓ تم نسخ بصمة حسابك — ضعها في OWNER_HASH')}
 function gSetCid(){GD.cfg.cid=($('gcid').value||'').trim();gsave();toast('✓ تم الحفظ')}
-window.addEventListener('online',()=>{if(GD.cfg.conn)gSync(false);else{lkSet(false);syncPill(false)}});window.addEventListener('offline',()=>netLockCheck());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(GD.cfg.conn&&!GD.busy&&((S.rev||0)>(GD.cfg.syncedRev||0)||(S.upd||0)>(GD.cfg.synced||0))){clearTimeout(GD.t);gSync(false)}}else{if(!netOff()&&GD.cfg.conn){if(GD.busy||Date.now()-(GD.lastOk||0)<2500)return;gSync(false)}}});
+window.addEventListener('online',()=>{if(GD.cfg.conn){if(gDirty())gSync(false);else syncPill(false)}else{lkSet(false);syncPill(false)}});window.addEventListener('offline',()=>netLockCheck());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(GD.cfg.conn&&!GD.busy&&((S.rev||0)>(GD.cfg.syncedRev||0)||(S.upd||0)>(GD.cfg.synced||0))){clearTimeout(GD.t);gSync(false)}}else{if(gDirty()&&!netOff()&&GD.cfg.conn&&!GD.busy)gSync(false)}});
 
 /* ===== بوابة الدخول بحساب جوجل ===== */
 const GCID='';/* ← ضع هنا الـ Client ID بتاعك بعد إنشائه في Google Cloud (انظر README) */
@@ -2295,7 +2297,7 @@ async function gateLogin(){const e=document.getElementById('gerr'),i=document.ge
 try{const _mn=ensureTxMig();if(_mn){S.rev=(+S.rev||0)+1;S.upd=Date.now();LASTJ='';save()}}catch(e){try{console.error('migTx',e)}catch(_){}}
 gateShow();
 if(!netOff()&&GD.cfg.conn){gLoad().catch(()=>{});gSet('sync');gSync(false)}
-setInterval(()=>{if(!netOff()&&GD.cfg.conn&&!GD.busy&&!document.hidden&&$('sh').className!='on'&&GD.tok&&Date.now()<GD.exp-60000)gSync(false)},240000);
+
 if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <script>
