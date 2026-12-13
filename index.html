@@ -240,10 +240,6 @@ nav img,.nvp img{width:26px;height:26px;border-radius:7px;object-fit:cover}
 .op .opn{font-size:16px!important;font-weight:900!important}
 .op .opa{font-size:22px!important;font-weight:900!important}
 
-
-#syb{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:99998;display:none;background:#151b1d;border:1px solid #2d3a3d;color:#93a7a6;font-size:11.5px;font-weight:700;padding:3px 11px;border-radius:20px;box-shadow:0 4px 14px #0008}
-#syb.on{display:block}
-#syb.err{color:#ffbe50;border-color:#7a5c1f;cursor:pointer}
 </style>
 <style>/* تعديل 41 */
 .pn:has(.qx){background:#0a0d0f}.qx .qbox{background:#0f1417;border:1px solid #1d272b}.qx .qa,.qx .qcm span,.qx .qkp span,.qx .qg{background:#11181b;border:1px solid #1d272b}.qx .qa.on{border-color:var(--p);background:#0f2a2d}.qx .qcm span.on{background:var(--p);border-color:var(--p);color:#04181a}
@@ -337,6 +333,7 @@ nav img,.nvp img{width:26px;height:26px;border-radius:7px;object-fit:cover}
 <style>/* بوابة الدخول */
 #gate{position:fixed;inset:0;z-index:99999;background:#0b0f10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;color:#e8f0ef}
 #gate.on{display:flex}#lk{position:fixed;inset:0;z-index:100000;background:#0b0f10;display:none;opacity:0;transition:opacity .25s;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;color:#e8f0ef}#lk.on{display:flex}#lk.vis{opacity:1}#lk .gl{font-size:56px}#lk p{margin:0;color:#93a7a6;font-size:15px;max-width:320px;line-height:1.7}#lk button{width:100%;max-width:320px;height:50px;border:0;border-radius:16px;background:#fff;color:#1f1f1f;font-family:inherit;font-size:16px;font-weight:700}#gate .gl{font-size:64px}#gate h1{margin:0;font-size:26px}#gate p{margin:0;color:#93a7a6;font-size:14px;max-width:320px;line-height:1.7}
+#syp{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:99990;padding:3px 12px;border-radius:14px;font-size:12px;font-weight:700;background:rgba(20,28,30,.92);color:#cfe3e1;border:1px solid rgba(255,255,255,.12);display:none;pointer-events:none;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#syp.on{display:block}#syp.err{pointer-events:auto;color:#ffb3b3;border-color:rgba(255,107,107,.5)}#syp.off{color:#ffd98a;border-color:rgba(255,200,80,.45)}
 #gate button{width:100%;max-width:320px;height:54px;border:0;border-radius:16px;background:#fff;color:#1f1f1f;font-family:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
 #gate input{width:100%;max-width:320px;height:46px;border-radius:12px;border:1px solid #2d3a3d;background:#151b1d;color:#e8f0ef;padding:0 12px;direction:ltr;font-size:13px}
 #gate small{color:#93a7a6;font-size:12px;max-width:320px}#gate .er{color:#ff6b6b}
@@ -404,7 +401,7 @@ table.sdt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 <input id="gcid0" placeholder="Google Client ID (xxxx.apps.googleusercontent.com)" style="display:none">
 <button onclick="gateLogin()"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>تسجيل الدخول بحساب جوجل</button>
 <small id="gerr" class="er"></small><small>الكود فقط على GitHub — مفيش أي بيانات بتترفع عليه.</small></div>
-<div id="lk" onclick="if(GD.busy)return;GD.armed=0;GD.fromTap=1;gSync(true)"><div class="gl">☁️</div><p id="lkm"></p><button id="lkb">🔄 حاول تاني</button></div>
+<div id="syp" onclick="sypTap()"></div><div id="lk" onclick="if(GD.busy)return;GD.armed=0;GD.fromTap=1;gSync(true)"><div class="gl">☁️</div><p id="lkm"></p><button id="lkb">🔄 حاول تاني</button></div>
 <div id="app"></div>
 <div id="sh"></div>
 <div id="cp"></div>
@@ -519,7 +516,7 @@ function cfShow(x,g,m,prev){
  RW=x.raw||{},M=RW.M!=null?RW.M:Math.max(x.a,x.b),dd=(typeof supDir=='function')?supDir(x):'',pf=r2(x.p||0),
  verb=dd=='in'?'استلام':RW.k=='a'?'سحب':RW.k=='r'?'استلام':'تحويل',
  head=verb=='استلام'?'تم استلام مبلغ':verb=='سحب'?'تم سحب مبلغ':'تم تحويل مبلغ',
- nm=a=>esc(a.name),ic=(a,z)=>{const im=safeImg(icGet(a)||a.img);return im?`<img src="${im}" style="width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;vertical-align:middle;display:inline-block">`:`<span style="font-size:${Math.round(z*.75)}px;line-height:1;vertical-align:middle">${esc(a.ic||(TY[a.ty]?TY[a.ty].i:'💼'))}</span>`},
+ nm=a=>esc(a.name),ic=(a,z)=>{const im=safeImg(a.img);return im?`<img src="${im}" style="width:${z}px;height:${z}px;border-radius:50%;object-fit:cover;vertical-align:middle;display:inline-block">`:`<span style="font-size:${Math.round(z*.75)}px;line-height:1;vertical-align:middle">${esc(a.ic||(TY[a.ty]?TY[a.ty].i:'💼'))}</span>`},
  bv=(a,v)=>a.ty=='client'?(v>.004?'عليه '+fmt(v):v<-.004?'له '+fmt(-v):'0'):fmt(v),
  cR=s=>`<span style="color:${R};font-weight:700">${s}</span>`,cG=s=>`<span style="color:${G};font-weight:700">${s}</span>`,
  sen=verb=='استلام'?`تم استلام <span dir=ltr>${fmt(M)}</span> من ${cR(nm(f))} في ${cG(nm(t))}`:`تم ${verb} <span dir=ltr>${fmt(M)}</span> من ${cR(nm(f))} إلى ${cG(nm(t))}`,
@@ -664,7 +661,7 @@ function accSumHtml(q,id){if(q.sup)return supSumHtml(q.sup,id);const m=sdCur();i
  else if(m==3)h=D.map(d=>`<div class="sdc sds"><div><b>${d.l}</b> ${fmt(d.m)} ج (${nO(d.n)})</div><div>${d.p<0?`خسرت فيها <b class=dn>${fmt(-d.p)}</b>`:d.p>0?`كسبت فيها <b class=up>${fmt(d.p)}</b>`:'مفيش ربح ولا خسارة'} ← الإجمالي <b>${fmt(d.t)}</b></div></div>`).join('')+`<div class="sdc sds" style="text-align:center">ربحك الكلي من الحساب ده: <b class="${cc(tp)}" dir=ltr>${sg(tp)}</b></div>`;
  else h=`<div class=sdhero><div>${LO}<b>${fmt(q.out)}</b></div><div>${LI}<b>${fmt(q.inn)}</b></div><div>ربحك الكلي<b class="${cc(tp)}">${sg(tp)}</b></div></div><div class=sdc style="padding:2px 12px">${D.map(d=>`<div class=rw><span>${d.l} — ${pl(d.p)}</span><b class="${cc(d.p)}" dir=ltr>${sg(d.p)}</b></div><div class=rw style="border-top:0;padding-top:0"><span>${tl(d.p)}</span><b dir=ltr>${fmt(d.t)}</b></div>`).join('')}</div>`;
  return h+(ex?`<div class=sdc style="padding:2px 12px">${ex}</div>`:'')}
-function gcPaint(){document.querySelectorAll('.gx[data-aid]').forEach(el=>{const a=A(+el.dataset.aid),im=a&&(icGet(a)||a.img);if(!im)return;logoCol(im).then(c=>{if(c)el.style.setProperty('--gc',c)})})}
+function gcPaint(){document.querySelectorAll('.gx[data-aid]').forEach(el=>{const a=A(+el.dataset.aid),im=a&&a.img;if(!im)return;logoCol(im).then(c=>{if(c)el.style.setProperty('--gc',c)})})}
 let _pt=null;const _render0=render;render=function(){_render0.apply(this,arguments);gcPaint();const t=V.tab;if(t=='exp'&&_pt!='exp'&&typeof expNew=='function'&&expSrcs().length)setTimeout(expNew,0);_pt=t};
 function cardV(a,v){if(v=='list')return card(a);const c=a.ty=='client',bl=`<div class=bal style="color:${!c&&a.bal<0?'#d93a3a':'var(--tx)'}">${fmt(c?-a.bal:a.bal)}${c?`<small>${a.bal>0?'دين عليه':a.bal<0?'دين عليا':''}</small>`:''}</div>`;
  if(v=='circle')return `<div class="cc${limWarn(a)?' lw':''}" onclick="detail(${a.id})">${ico(a)}${bl}<b>${esc(a.name)}</b></div>`;
@@ -734,7 +731,7 @@ const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
 const ymd=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let LASTJ='',LASTSIG='',LASTW=null,GST='off';const gIc=()=>({off:'☁️',ok:'☁️✓',sync:'🔄',auth:'☁️⚠️',err:'☁️❌'})[GST]||'☁️';
 const _sFilt=(k,v)=>(k=='upd'||k=='rev'||k=='dev'||k=='hide'||k=='dis'||k=='expM'||k=='lastBk')?undefined:v;
-const save=()=>{try{const j=JSON.stringify(S,_sFilt);if(j!==LASTJ){LASTJ=j;S.upd=Date.now();S.rev=(+S.rev||0)+1;if(window.GD&&GD.cfg&&GD.cfg.dev)S.dev=GD.cfg.dev;try{localStorage.setItem('dirty','1')}catch(e){}if(window.cloudDirty)cloudDirty()}const sg=S.hide+'|'+S.expM+'|'+S.lastBk+'|'+S.dev+'|'+S.upd+'|'+S.rev+'|'+JSON.stringify(S.dis||{});if(j!==LASTW||sg!==LASTSIG){LASTW=j;LASTSIG=sg;localStorage.setItem('db1',JSON.stringify(S))}}catch(e){}};
+const save=()=>{try{const j=JSON.stringify(S,_sFilt);if(j!==LASTJ){const f=LASTJ==='';LASTJ=j;if(!f){S.upd=Date.now();S.rev=(+S.rev||0)+1;if(window.GD&&GD.cfg&&GD.cfg.dev)S.dev=GD.cfg.dev;if(window.cloudDirty)cloudDirty()}}const sg=S.hide+'|'+S.expM+'|'+S.lastBk+'|'+S.dev+'|'+S.upd+'|'+S.rev+'|'+JSON.stringify(S.dis||{});if(j!==LASTW||sg!==LASTSIG){LASTW=j;LASTSIG=sg;localStorage.setItem('db1',JSON.stringify(S))}}catch(e){}};
 const sum=f=>S.acc.filter(f).reduce((s,a)=>s+a.bal,0);
 const prof=(sec,pre)=>S.tx.filter(x=>x.s==sec&&(!pre||x.d.startsWith(pre))).reduce((s,x)=>s+(x.p||0),0);
 const used=(w,pre)=>{let u=S.tx.filter(x=>x.t==w.id&&x.k!='adj'&&x.d.startsWith(pre)).reduce((s,x)=>s+x.b,0);
@@ -744,13 +741,57 @@ const valCol=p=>{const mix=(a,b,t)=>'#'+[0,1,2].map(i=>Math.round(parseInt(a.sub
 function valTgl(id){const a=A(id);if(!a)return;a.nv=!a.nv;if(!a.nv&&!a.call)a.call=ymd();pushLog((a.nv?'⏸️ إيقاف صلاحية الخط: ':'▶️ تفعيل صلاحية الخط (3 شهور): ')+a.name);render();toast(a.nv?'تم إيقاف تتبع الصلاحية':'✓ تم تفعيل تتبع الصلاحية 3 شهور')}
 function limBar(w){const row=(l,u,c)=>{if(!c)return '';const p=u/c*100,cl=limCol(p);return `<div class=lim><div class=lt><span>${l}</span><span>${limTx(u,c,cl)} (${Math.round(p)}%${limMode()=='rem'?' مستهلك':''})</span></div><div class=bar><i style="width:${Math.min(100,p)}%;background:${limStripe(p,cl)}"></i></div></div>`};
  return row('اليوم',used(w,ymd()),w.dl)+row('الشهر',used(w,ymd().slice(0,7)),w.ml)}
-function addTx(o){const pb={};[o.f,o.t].forEach(i=>{if(i&&A(i))pb[i]=A(i).bal});o.id=S.seq++;o.uid=(o.uid&&!(S.delUids||[]).includes(o.uid))?o.uid:(Date.now()+'_'+Math.random().toString(36).slice(2,7));o.ts=o.ts||Date.now();o.d=o.d||ymd();o.a=o.a||0;o.b=o.b||0;o.p=o.p||0;if(o.f&&A(o.f))o.fb=r2(A(o.f).bal);if(o.t&&A(o.t))o.tb=r2(A(o.t).bal);S.tx.unshift(o);if(o.k!='set'){[o.f,o.t].forEach(i=>{if(i&&A(i))delete A(i).sv})}
+/*V30-BEGIN*/
+/* ===== v30: هوية ثابتة للعمليات + دمج كاتحاد على الـ uid + ترحيل البيانات القديمة ===== */
+function newUid(){let r;try{r=crypto.randomUUID()}catch(e){const a=new Uint8Array(16);try{crypto.getRandomValues(a)}catch(_){for(let i=0;i<16;i++)a[i]=Math.floor(Math.random()*256)}r=Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')}return Date.now().toString(36)+'-'+r}
+function devId(){try{let d=localStorage.getItem('dft_devid');if(!d||d.length<8){d='dev_'+newUid();localStorage.setItem('dft_devid',d)}return d}catch(e){return window._dvm||(window._dvm='dev_'+newUid())}}
+const isoNow=()=>new Date().toISOString();
+const tms=v=>{const n=Date.parse(v);return isNaN(n)?0:n};
+const isoOf=t=>{const n=+t;return new Date(isFinite(n)&&n>0?n:0).toISOString()};
+function nrm(v){return String(v==null?'':v).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\s+/g,' ').trim()}
+function nnum(v){const n=+nrm(v).replace(/,/g,'');return (isFinite(n)?Math.round(n*100)/100:0).toFixed(2)}
+/* بصمة العملية القديمة: النوع + التاريخ + المبلغ + المدين + الدائن + الملاحظة (+ ترتيب التكرار) */
+function txFpBase(x){return [nrm(x.k),nrm(x.d),nnum(x.a),nnum(x.b),nrm(x.f||0),nrm(x.t||0),nrm(x.n)].join('|')}
+function fpAssign(noUid){const gp=new Map();noUid.forEach((x,i)=>{const b=txFpBase(x);let a=gp.get(b);if(!a)gp.set(b,a=[]);a.push({x,i})});
+ gp.forEach((arr,b)=>{arr.sort((p,q)=>((+p.x.ts||0)-(+q.x.ts||0))||(q.i-p.i));arr.forEach((e,idx)=>{e.x.uid='m1_'+sha256Js(b+'#'+idx).slice(0,32)})})}
+function docOk(d){return !!d&&typeof d=='object'&&Array.isArray(d.acc)&&Array.isArray(d.tx)&&d.tx.every(x=>x&&typeof x=='object')&&(d.txDel==null||Array.isArray(d.txDel))}
+function txSlim(y,now,dv){return{uid:y.uid,deleted:true,createdAt:y.createdAt||isoOf(y.ts),updatedAt:now,rev:(+y.rev||0)+1,deviceId:dv,k:y.k,d:y.d,ts:y.ts}}
+/* ترحيل: يضيف uid/createdAt/updatedAt/rev/deviceId/deleted للعمليات القديمة. بيرجّع عدد التعديلات */
+function migTx(o,ds){if(!o||!Array.isArray(o.tx))return 0;if(!Array.isArray(o.txDel))o.txDel=[];let n=0;
+ const noUid=o.tx.filter(x=>x&&!x.uid),lk=new Map();
+ if(ds)noUid.forEach(x=>lk.set(x,x.id+'|'+x.ts+'|'+(x.a||0)+'|'+(x.b||0)+'|'+(x.f||0)+'|'+(x.t||0)));
+ if(noUid.length){fpAssign(noUid);n+=noUid.length}
+ o.tx.forEach(x=>{if(!x)return;let c=0;if(!x.createdAt){x.createdAt=isoOf(x.ts);c=1}if(!x.updatedAt){x.updatedAt=isoOf(x.edts||x.ts);c=1}if(x.rev==null){x.rev=1;c=1}if(!x.deviceId){x.deviceId='legacy';c=1}if(x.deleted!==false){x.deleted=false;c=1}n+=c});
+ if(ds&&noUid.length){const gone=noUid.filter(x=>ds.has(lk.get(x)));if(gone.length){const t0=isoNow();gone.forEach(x=>o.txDel.push(txSlim(x,t0,'legacy')));o.tx=o.tx.filter(x=>!gone.includes(x));n+=gone.length}}
+ return n}
+function ensureTxMig(){if(!S||!Array.isArray(S.tx))return 0;const need=!S.migTx||S.tx.some(x=>!x.uid||!x.updatedAt);if(!need)return 0;const n=migTx(S);S.migTx={v:1,at:isoNow(),n:((S.migTx&&S.migTx.n)||0)+n};return n+1}
+function txCanon(x){const o={};Object.keys(x).sort().forEach(k=>{if(k=='id'||k=='fa'||k=='fb'||k=='ta'||k=='tb'||k=='g')return;o[k]=x[k]});return JSON.stringify(o)}
+/* ترتيب كلي ثابت: الأحدث بـ updatedAt، ثم المحذوف، ثم rev، ثم deviceId، ثم المحتوى — يخلّي الدمج تبادلي */
+function txBeats(a,b){const ta=tms(a.updatedAt),tb=tms(b.updatedAt);if(ta!==tb)return ta>tb;if(!!a.deleted!==!!b.deleted)return !!a.deleted;const ra=+a.rev||0,rb=+b.rev||0;if(ra!==rb)return ra>rb;const da=String(a.deviceId||''),db=String(b.deviceId||'');if(da!==db)return da>db;return txCanon(a)>txCanon(b)}
+function bestMap(doc){const m=new Map(),add=x=>{if(!x||!x.uid)return;const p=m.get(x.uid);if(!p||txBeats(x,p))m.set(x.uid,x)};(doc.tx||[]).forEach(add);(doc.txDel||[]).forEach(add);return m}
+function txIsDead(u){return (S.delUids||[]).includes(u)||(S.txDel||[]).some(t=>t.uid===u)}
+function txTomb(y,now,dv){S.txDel=(S.txDel||[]).filter(z=>z.uid!==y.uid);S.txDel.push(txSlim(y,now,dv))}
+function edTake(o){const e=window._EDK;if(!e)return null;let z=o.uid&&e.q.find(q=>!q.used&&q.uid==o.uid);if(!z)z=e.q.find(q=>!q.used&&q.k==o.k&&q.f==!!o.f&&q.t==!!o.t);if(!z)return null;z.used=1;return z}
+function edFlush(){const e=window._EDK;window._EDK=null;if(!e)return;const left=e.q.filter(z=>!z.used&&z.uid);if(!left.length)return;const now=isoNow(),dv=devId();left.forEach(z=>txTomb(z,now,dv));try{save()}catch(_){}}
+/* عند الحذف: العملية تتشال من S.tx وتتسجل مقبرة (deleted:true) في S.txDel. عند التعديل (keep): الهوية بتتحفظ للنسخة الجديدة */
+function txRetire(gs,keep){const now=isoNow(),dv=devId();S.txDel=S.txDel||[];
+ if(keep){if(window._EDK)edFlush();window._EDK={q:gs.map(y=>({uid:y.uid,createdAt:y.createdAt,rev:y.rev,k:y.k,d:y.d,ts:y.ts,f:!!y.f,t:!!y.t,used:0}))};setTimeout(edFlush,0);return}
+ gs.forEach(y=>{if(y.uid)txTomb(y,now,dv)})}
+function txStampNew(o){const now=isoNow(),z=edTake(o);
+ if(z){o.uid=z.uid;o.createdAt=z.createdAt||now;o.rev=(+z.rev||0)+1}
+ else if(o.uid&&!txIsDead(o.uid)){o.createdAt=o.createdAt||now;o.rev=(+o.rev||0)+1}
+ else{o.uid=newUid();o.createdAt=now;o.rev=1}
+ o.updatedAt=now;o.deviceId=devId();o.deleted=false}
+function bkLocal(tag,force){try{const now=Date.now();if(!force&&now-(+localStorage.getItem('db_pre_sync_at')||0)<300000)return;localStorage.setItem('db_pre_sync',JSON.stringify({at:now,tag:tag,data:S}));localStorage.setItem('db_pre_sync_at',String(now))}catch(e){}}
+function gGuardDecide(ln,rn){return (rn>0&&ln===0)||(rn>=4&&ln<rn/2)}
+/*V30-END*/
+function addTx(o){const pb={};[o.f,o.t].forEach(i=>{if(i&&A(i))pb[i]=A(i).bal});o.id=S.seq++;txStampNew(o);o.ts=o.ts||Date.now();o.d=o.d||ymd();o.a=o.a||0;o.b=o.b||0;o.p=o.p||0;if(o.f&&A(o.f))o.fb=r2(A(o.f).bal);if(o.t&&A(o.t))o.tb=r2(A(o.t).bal);S.tx.unshift(o);if(o.k!='set'){[o.f,o.t].forEach(i=>{if(i&&A(i))delete A(i).sv})}
  if(o.f)A(o.f).bal-=o.a;if(o.t)A(o.t).bal+=o.b;if(o.f&&A(o.f))o.fa=r2(A(o.f).bal);if(o.t&&A(o.t))o.ta=r2(A(o.t).bal);
  [o.t,o.f].forEach(i=>{if(i)S.recent=[i,...S.recent.filter(x=>x!=i)].slice(0,8)});
  [o.f,o.t].forEach(i=>{const a=i&&A(i);if(a&&a.ty=='client'&&o.k!='set'&&o.k!='adj'&&(i in pb)&&r2(pb[i])!=0&&r2(a.bal)==0)autoSet(a)})}
 function delTx(id){askPin(()=>delTx2(id))}
-function revG(id){const x=S.tx.find(y=>y.id==id);if(!x)return;const gs=S.tx.filter(y=>y===x||(y.g&&y.g==x.g));gs.forEach(y=>{if(y.f&&A(y.f))A(y.f).bal+=y.a;if(y.t&&A(y.t))A(y.t).bal-=y.b;if(y.k=='sale'&&y.pid){const p=PR().find(q=>q.id==y.pid);if(p&&p.stock!=null)p.stock+=y.ret?-1:1}});S.delUids=S.delUids||[];gs.forEach(y=>{const k=txKey(y);if(!S.delUids.includes(k))S.delUids.push(k)});S.delUids=S.delUids.slice(-5000);S.tx=S.tx.filter(z=>!gs.includes(z));return x}
-function delTx2(id){const x0=S.tx.find(y=>y.id==id);if(!x0||!confirm('حذف العملية وعكس أثرها على الأرصدة؟\n(هتتحفظ في سلة المحذوفات '+(trD()?'لمدة '+trD()+' يوم':'بدون مدة')+')'))return;const gs=S.tx.filter(y=>y===x0||(y.g&&y.g==x0.g)).map(y=>JSON.parse(JSON.stringify(y)));S.delUids=S.delUids||[];gs.forEach(y=>{const k=txKey(y);if(!S.delUids.includes(k))S.delUids.push(k)});S.delUids=S.delUids.slice(-5000);revG(id);trPush(gs);render()}
+function revG(id,keep){const x=S.tx.find(y=>y.id==id);if(!x)return;const gs=S.tx.filter(y=>y===x||(y.g&&y.g==x.g));gs.forEach(y=>{if(y.f&&A(y.f))A(y.f).bal+=y.a;if(y.t&&A(y.t))A(y.t).bal-=y.b;if(y.k=='sale'&&y.pid){const p=PR().find(q=>q.id==y.pid);if(p&&p.stock!=null)p.stock+=y.ret?-1:1}});txRetire(gs,keep);S.tx=S.tx.filter(z=>!gs.includes(z));return x}
+function delTx2(id){const x0=S.tx.find(y=>y.id==id);if(!x0||!confirm('حذف العملية وعكس أثرها على الأرصدة؟\n(هتتحفظ في سلة المحذوفات '+(trD()?'لمدة '+trD()+' يوم':'بدون مدة')+')'))return;const gs=S.tx.filter(y=>y===x0||(y.g&&y.g==x0.g)).map(y=>JSON.parse(JSON.stringify(y)));revG(id);trPush(gs);render()}
 const srt=()=>S.tx.sort((p,q)=>q.ts-p.ts||q.id-p.id);
 function sheet(t,h){$('sh').innerHTML=`<div class=bk onclick="closeSh()"></div><div class=pn><div class=hd><b>${t}</b><span onclick="closeSh()">✕</span></div>${h}</div>`;$('sh').className='on'}
 function closeSh(){$('sh').className='';XON=false;AX=null;calcSync()}
@@ -1280,7 +1321,7 @@ function saleX(ret){if(window.netLockCheck&&netLockCheck())return;const n=(AP.nm
  const old=SE?S.tx.find(y=>y.id==SE):null,p=AP.pid?PR().find(x=>x.id==AP.pid):null;
  if(!ret&&p&&p.stock!=null&&p.stock<=0&&!old&&!confirm('مخزون «'+p.nm+'» خلص. متابعة البيع؟'))return;
  if(!old&&!chkDupTx({k:'sale',t:+$('sd').value,b:ret?-s:s,nm:n}))return;
- const keep=Object.assign(old?{ed:1,edts:Date.now()}:{},dtRead('sdt',old));if(old)revG(old.id);
+ const keep=Object.assign(old?{ed:1,edts:Date.now()}:{},dtRead('sdt',old));if(old)revG(old.id,1);
  const note=(AP.note||'').trim(),g=S.seq++;
  addTx(Object.assign({k:'sale',nm:n,t:+$('sd').value,b:ret?-s:s,a:0,p:ret?-(s-b):s-b,s:'acc',n:'شراء '+fmt(b)+(note?' • '+note:''),ret:ret?1:0,pid:p?p.id:0,g},keep));
  if(p&&p.stock!=null)p.stock+=ret?1:-1;
@@ -1369,7 +1410,7 @@ function saveX(){if(window.netLockCheck&&netLockCheck())return;const v=calcAB(),
  if(t.ty=='wallet'||t.ty=='insta'){const d0=dtRead('dt',old).d||(old?old.d:ymd()),w=[];[['dl','اليومي',d0,60000],['ml','الشهري',d0.slice(0,7),200000]].forEach(([q,l,pre,defL])=>{const lim=t[q]>0?t[q]:defL;const ex=old&&old.t==ti&&old.k!='adj'?old.b:0;if(used(t,pre)-ex+b>lim)w.push(l)});if(w.length&&!confirm('⚠️ هتعدّي الليمت '+w.join(' و')+' لـ '+t.name+'. متابعة؟'))return}
  if(!old&&!chkDupTx({k:'x',f:fi,t:ti,M,a,b}))return;
  const g=S.seq++,n=$('nt').value,keep=Object.assign(old?{edts:Date.now()}:{},dtRead('dt',old));
- if(old)revG(old.id);
+ if(old)revG(old.id,1);
  const ps=sup?'cash':$('ps').value,raw={k,f0:fi,ti,M,pr,fe,ps,nt:n,man:CE?1:0,dr:XD};
  addTx(Object.assign({k:'x',f:fi,t:ti,a,b,p:b-a,s:ps,n,g,cm:0,fe,raw,dr:XD,sec:(old&&old.sec&&XK==EK)?old.sec:SECN_()[XK],ed:old?1:0},keep));
  srt();closeSh();render();if(!old)undoBar(g)}
@@ -1379,7 +1420,7 @@ function editTx(id){const x=S.tx.find(y=>y.id==id),r=x&&getRaw(x);if(!r)return a
 function dupTx(id){const x=S.tx.find(y=>y.id==id),r=x&&getRaw(x);if(!r)return;xfer(kk_(r),r.f0,r.ti,pre_(r))}
 function repeatLast(){const x=S.tx.find(y=>y.raw);if(!x)return toast('لا توجد عملية سابقة لتكرارها');dupTx(x.id)}
 function undoBar(g){const e=document.createElement('div');e.className='toast';e.innerHTML='✓ تم الحفظ &nbsp; <b style="color:var(--p);padding:4px 8px" id=ub>↩️ تراجع</b>';document.body.appendChild(e);$('ub').removeAttribute('id');e.querySelector('b').onclick=()=>{const x=S.tx.find(y=>y.g==g);if(x){revG(x.id);render();toast('↩️ تم التراجع')}e.remove()};setTimeout(()=>e.remove(),7000)}
-function accForm(id,ty){const a=id?A(id):{ty},v=k=>a[k]==null?'':esc(a[k]),w=ty=='wallet'||ty=='insta',m=ty=='machine';ICN={ty,ic:a.ic||'',img:(icGet(a)||a.img)||'',col:a.col||''};
+function accForm(id,ty){const a=id?A(id):{ty},v=k=>a[k]==null?'':esc(a[k]),w=ty=='wallet'||ty=='insta',m=ty=='machine';ICN={ty,ic:a.ic||'',img:a.img||'',col:a.col||''};
  sheet((id?'تعديل ':'إضافة ')+TY[ty].n,`<label>اسم الحساب</label><input id=an value="${v('name')}">
  ${m?`<label>الماكينة (مثل: فوري)</label><input id=ag value="${v('grp')}"><label>المندوب (اختياري)</label><input id=aa value="${v('agent')}"><label><input type=checkbox id=ne ${a.neg?'checked':''} style="width:auto"> يقبل الرصيد بالسالب (دفع فواتير بدون رصيد)</label>`:''}
  ${w?`<label>${ty=='wallet'?'نوع المحفظة (فودافون كاش...)':'البنك / النوع'}</label><input id=ak value="${v('kind')}" oninput="${id?'':`if(/فودافون/.test(this.value))$('afe').value=1;else if(this.value)$('afe').value=0`}"><label>الرقم</label><input id=ao value="${v('no')}" inputmode=tel><div class=row2><div><label>الليمت اليومي</label><input id=ad type=number value="${v('dl')}"></div><div><label>الليمت الشهري</label><input id=am2 type=number value="${v('ml')}"></div></div><div class=row2><div><label>مصاريف الخدمة الافتراضية</label><input id=afe type=number step=0.5 value="${id?defFee(a):(ty=='wallet'?1:0)}"></div><div><label>مستهلك من الليمت الشهري</label><input id=au type=number value="${a.u0&&a.u0.m==ymd().slice(0,7)?a.u0.v:''}"></div></div>`:''}
@@ -1388,7 +1429,7 @@ function newAccId(){let id=Math.floor(Date.now()/1000)*10000+Math.floor(Math.ran
 function newUid(p){return (p||'u')+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
 function migAccUid(obj){if(!obj||!Array.isArray(obj.acc))return;obj.delAccUids=obj.delAccUids||[];obj.acc.forEach(a=>{if(a&&!a.uid)a.uid='acc_l_'+a.id})}
 migAccUid(S);
-function saveA(id,ty){const n=$('an').value.trim();if(!n)return alert('اكتب الاسم');const a=id?A(id):{id:newAccId(),uid:newUid('acc'),ty,bal:+($('ab')||{}).value||0,call:ymd(),cd:ymd(),pend:[]};if(!a.uid)a.uid='acc_l_'+a.id;a.name=n;a.note=(($('anote_')||{}).value||'').trim();a.ic=ICN.ic;a.col=ICN.col;if(ICN.img)icSet(a.id,ICN.img);else if(ICO[a.id])icDel(a.id);delete a.img;
+function saveA(id,ty){const n=$('an').value.trim();if(!n)return alert('اكتب الاسم');const a=id?A(id):{id:newAccId(),uid:newUid('acc'),ty,bal:+($('ab')||{}).value||0,call:ymd(),cd:ymd(),pend:[]};if(!a.uid)a.uid='acc_l_'+a.id;a.name=n;a.note=(($('anote_')||{}).value||'').trim();a.ic=ICN.ic;a.img=ICN.img;a.col=ICN.col;
  if(ty=='machine'){a.grp=$('ag').value;a.agent=$('aa').value;a.neg=$('ne').checked}
  if(ty=='wallet'||ty=='insta'){a.kind=$('ak').value;a.no=$('ao').value;a.dl=+$('ad').value||0;a.ml=+$('am2').value||0;a.fee=+$('afe').value||0;const u=+$('au').value;if(u)a.u0={m:ymd().slice(0,7),v:u};else delete a.u0}if(!id)S.acc.push(a);closeSh();render()}
 const ACC_ALL=true;/* true: كل أنواع الحسابات تتلون، false: الموردين بس */
@@ -1435,17 +1476,17 @@ function fillSale(x){const sp=Math.abs(x.b),pf=x.ret?-x.p:x.p;AP={pid:x.pid||0,n
 function editSale(id){askPin(()=>{SE=id;fillSale(S.tx.find(y=>y.id==id))})}
 function dupSale(id){SE=0;fillSale(S.tx.find(y=>y.id==id))}
 function sale(){const n=$('sn').value.trim(),b=+$('sb').value||0,s=+$('ss').value;if(!n||!(s>0))return alert('اكتب الاسم وسعر البيع');
- const old=SE?S.tx.find(y=>y.id==SE):null,keep=Object.assign(old?{ed:1,edts:Date.now()}:{},dtRead('sdt',old));if(old)revG(old.id);
+ const old=SE?S.tx.find(y=>y.id==SE):null,keep=Object.assign(old?{ed:1,edts:Date.now()}:{},dtRead('sdt',old));if(old)revG(old.id,1);
  addTx(Object.assign({k:'sale',nm:n,t:+$('sd').value,b:s,a:0,p:s-b,s:'acc',n:'شراء '+fmt(b)},keep));srt();SE=0;render()}
 async function exp(){S.lastBk=ymd();save();const fn='backup-'+ymd()+'.json',data=JSON.stringify(S);
  try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:fn,data});toast('✓ تم حفظ النسخة الاحتياطية');return}}catch(e){if(e&&e.code=='declined')return;toast('تعذر حفظ الملف');return}
  const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=fn;l.click()}
-function imp(e){const f=e.target&&e.target.files&&e.target.files[0];if(!f)return;e.target.value='';const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d!='object'||!Array.isArray(d.acc)||!Array.isArray(d.tx))throw new Error('هيكل الملف غير سليم (acc/tx)');if(d.acc.some(a=>!a||a.id==null||!a.name||!a.ty))throw new Error('بيانات الحسابات غير مكتملة');if(typeof locSavePrev=='function')locSavePrev(S);try{localStorage.setItem('db_before_imp',JSON.stringify(S))}catch(_){}S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});migAccUid(S);S.rev=Math.max(+S.rev||0,(window.GD&&GD.cfg&&GD.cfg.syncedRev)||0)+1;S.upd=Date.now();LASTJ='';save();render();if(!S.pin)firstPin();toast('✓ تمت الاستعادة بنجاح (تم حفظ نسخة احتياطية قبل الاستبدال)')}catch(x){alert('ملف غير صالح: '+(x&&x.message?x.message:'تأكد من اختيار نسخة احتياطية صحيحة'))}};r.readAsText(f)}
+function imp(e){const f=e.target&&e.target.files&&e.target.files[0];if(!f)return;e.target.value='';const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||typeof d!='object'||!Array.isArray(d.acc)||!Array.isArray(d.tx))throw new Error('هيكل الملف غير سليم (acc/tx)');if(d.acc.some(a=>!a||a.id==null||!a.name||!a.ty))throw new Error('بيانات الحسابات غير مكتملة');if(typeof locSavePrev=='function')locSavePrev(S);try{localStorage.setItem('db_before_imp',JSON.stringify(S))}catch(_){}migTx(d);S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});migAccUid(S);S.rev=Math.max(+S.rev||0,(window.GD&&GD.cfg&&GD.cfg.syncedRev)||0)+1;S.upd=Date.now();LASTJ='';save();render();if(!S.pin)firstPin();toast('✓ تمت الاستعادة بنجاح (تم حفظ نسخة احتياطية قبل الاستبدال)')}catch(x){alert('ملف غير صالح: '+(x&&x.message?x.message:'تأكد من اختيار نسخة احتياطية صحيحة'))}};r.readAsText(f)}
 
 const EM=['💵','💰','🏦','💳','👛','🪙','🏧','📱','📞','🧾','🧮','📊','📈','🏪','🛒','🎧','🔌','🔋','⌚','🖨️','🏠','🚗','👤','👥','🤝','⭐','🔥','💎','🎁','📦','🟢','🔴','🟣','🟠','🔵','🟡','❤️','💜','💙','💚','🧡','🏢','🚚','⚡','🌐','📡','🔑','🛡️'];
 const COL=['#2e7d32','#7b4bd6','#d6336c','#e8870e','#1f78c8','#0f5c63','#c0392b','#455a64'];
 let ICN={};
-function ico(a,s){const c=safeCol(a.col,(TY[a.ty]||{}).c),im=safeImg(icGet(a)||a.img),i=im?`<img src="${im}">`:esc(a.ic||(TY[a.ty]||{}).i||'💼');return s?`<span class=si style="color:${c}">${i}</span>`:`<div class=ic style="background:${c}22">${i}</div>`}
+function ico(a,s){const c=safeCol(a.col,(TY[a.ty]||{}).c),im=safeImg(a.img),i=im?`<img src="${im}">`:esc(a.ic||(TY[a.ty]||{}).i||'💼');return s?`<span class=si style="color:${c}">${i}</span>`:`<div class=ic style="background:${c}22">${i}</div>`}
 function iconUI(){return `<label>اللوجو</label><div id=ip style="display:flex;justify-content:center;margin-bottom:6px">${ico(ICN)}</div><div style="display:flex;gap:8px;margin-bottom:8px"><label class=fl style="flex:1;margin:0;cursor:pointer">📷 رفع صورة من الجهاز<input type=file accept="image/png,image/jpeg,image/webp,image/gif" hidden onchange="pickImg(event)"></label><button type=button id=imgr class="btn d" style="width:auto;margin:0;padding:0 14px;${ICN.img?'':'display:none'}" onclick="clrImg()">🗑</button></div><label>شعارات جاهزة</label><div class=ig>${BR.map((b,i)=>`<div class=bgd onclick="pickB(${i})">${ico({ty:ICN.ty,ic:b[0],col:b[1]})}<small>${b[2]}</small></div>`).join('')}</div><label>رموز</label><div class=ig>${EM.map(e=>`<span onclick="pickI('${e}')">${e}</span>`).join('')}</div>
 <input id=ik placeholder="أو اكتب رمزًا / حرفًا من الكيبورد" oninput="pickI(this.value,1)" style="margin-top:6px">
 <label>لون اللوجو</label><div class=ig>${COL.map(c=>`<span class=cs style="background:${c}" onclick="pickC('${c}')"></span>`).join('')}<span class=cs style="background:#fff;border:1.5px dashed #999" onclick="pickC('')"></span></div>`}
@@ -1574,7 +1615,7 @@ function editO(id){const x=S.tx.find(y=>y.id==id);if(!x)return;askPin(()=>{const
 function saveO(){const x=S.tx.find(y=>y.id==OE);if(!x)return;const m=+$('om').value,ac=+$('oa').value,dir=$('od')?$('od').value:(x.t?'in':'out');if(!(m>0))return alert('اكتب مبلغ صحيح');
  const n=Object.assign({},x,{n:$('on').value.trim(),a:0,b:0,ed:1,edts:Date.now()},dtRead('odt',x));['id','fb','fa','tb','ta','f','t'].forEach(k=>delete n[k]);
  if(dir=='in'){n.t=ac;n.b=m}else{n.f=ac;n.a=m}if(x.p)n.p=dir=='in'?m:-m;if(x.k=='cap')n.cap=dir;if($('onm'))n.nm=$('onm').value.trim();if($('osc'))n.sc=$('osc').value;
- revG(x.id);addTx(n);closeSh();render();toast('✓ تم التعديل')}
+ revG(x.id,1);addTx(n);closeSh();render();toast('✓ تم التعديل')}
 /* ===== تعديل 23: تخصيص أزرار الرئيسية ===== */
 const QB0=[{k:'r',n:'استلام من عميل',c:'#1faa59',i:'ARW:#fff:d',f:"xfer('r')"},{k:'t',n:'تحويل',c:'#0f5c63',i:'🔁',f:"xfer('t')"},{k:'s',n:'تحويل لعميل',c:'#d93636',i:'ARW:#ffd400:u',f:"xfer('s')"},{k:'e',n:'مصروف',c:'#c0392b',i:'💸',f:'expUI()'},{k:'a',n:'بيع اكسسوار',c:'#d6336c',i:'🎧',f:"V.tab='more';V.sub='acc';V.ap='';render()"},{k:'d',n:'تسوية الدرج',c:'#2e7d32',i:'⚖️',f:'SETTLE'},{k:'c',n:'قفل اليوم',c:'#6a2c91',i:'🧾',f:'dayClose()'},{k:'m',n:'سحب ATM',c:'#e8870e',i:'🏧',f:"xfer('a')"},{k:'p',n:'التقارير',c:'#00838f',i:'📊',f:"V.tab='rep';render();scrollTo(0,0)"},{k:'w',n:'حضور وانصراف',c:'#1d9e75',i:'⏱️',f:'attUI()'}];
 const qIc=i=>i.startsWith('ARW:')?ARW(i.split(':')[1],i.split(':')[2]):i;
@@ -1815,7 +1856,7 @@ function mvBlk(){const c={};S.tx.forEach(x=>{if(x.k=='exp'&&x.sc!='shop'&&x.nm){
  return `<b style="display:block;margin:18px 0 6px">🏪 نقل للمحل حسب الاسم</b><small style="color:var(--mu)">اضغط على اسم بند: كل مصروفاتك بنفس الاسم هتتنقل لمصروف المحل (بعد تأكيد). مفيش حاجة تانية بتتنقل.</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${MVN.map((e,i)=>`<span onclick="mvShop(${i})" style="padding:7px 12px;border-radius:12px;background:#11181b;border:1px solid #1d272b;font-size:14px">${esc(e[0])} <b style="color:var(--p)">${e[1]}</b></span>`).join('')||'<small style="color:var(--mu)">لا توجد مصروفات شخصية</small>'}</div>`}
 function mvShop(i){const e=MVN[i];if(!e)return;const L=S.tx.filter(x=>x.k=='exp'&&x.sc!='shop'&&x.nm==e[0]);if(!L.length)return;
  if(!confirm('نقل '+L.length+' مصروف باسم "'+e[0]+'" إلى مصروف المحل؟'))return;
- const ids=L.map(x=>x.id);ids.forEach(id=>{const x=S.tx.find(y=>y.id==id);if(!x)return;const n=Object.assign({},x,{sc:'shop',ed:1,edts:Date.now()});['id','fb','fa','tb','ta'].forEach(k=>delete n[k]);revG(x.id);addTx(n)});
+ const ids=L.map(x=>x.id);ids.forEach(id=>{const x=S.tx.find(y=>y.id==id);if(!x)return;const n=Object.assign({},x,{sc:'shop',ed:1,edts:Date.now()});['id','fb','fa','tb','ta'].forEach(k=>delete n[k]);revG(x.id,1);addTx(n)});
  save();render();expFixUI();toast('✓ تم نقل '+ids.length+' مصروف للمحل')}
 function expFixUI(){S.expFix=S.expFix||{shop:[],me:[]};const blk=(sc,t)=>{const l=S.expFix[sc]||[];return `<b style="display:block;margin:12px 0 6px">${t}</b><div style="display:flex;flex-wrap:wrap;gap:6px">${l.map((c,i)=>`<span style="padding:7px 12px;border-radius:12px;background:#11181b;border:1px solid #1d272b;font-size:14px">${esc(c)} <b onclick="expFixDel('${sc}',${i})" style="color:var(--rd);padding:0 4px">✕</b> <b onclick="expFixEdit('${sc}',${i})" style="color:var(--p);padding:0 4px">✏️</b></span>`).join('')||'<small style="color:var(--mu)">لا توجد بنود ثابتة</small>'}</div><div style="display:flex;gap:6px;margin-top:8px"><input id=fx_${sc} placeholder="بند جديد" style="flex:1"><button class=btn style="margin:0;width:auto;padding:0 16px" onclick="expFixAdd('${sc}')">＋</button></div>`};
  sheet('📌 البنود الثابتة',`<small style="color:var(--mu)">البنود دي بتظهر دايمًا في الاقتراحات أول القايمة. باقي الاقتراحات بتترتب بالأكتر استخدامًا تلقائيًا.</small>`+blk('me','👤 مصروفي')+blk('shop','🏪 مصروف المحل')+mvBlk()+`<button class=btn style="margin-top:14px" onclick="closeSh();render()">تم</button>`)}
@@ -2015,9 +2056,8 @@ const API={
  async get(id){const r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{headers:gH()});if(!r.ok)throw new Error('get '+r.status);return r.text()},
  async revs(id){let all=[],pt='';do{const r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'/revisions?pageSize=1000'+(pt?'&pageToken='+encodeURIComponent(pt):'')+'&fields=nextPageToken,revisions(id,modifiedTime,size)',{headers:gH()});if(!r.ok)break;const j=await r.json();all=all.concat(j.revisions||[]);pt=j.nextPageToken||''}while(pt);return all.reverse()},
  async getRev(fid,rid){const r=await fetch('https://www.googleapis.com/drive/v3/files/'+fid+'/revisions/'+rid+'?alt=media',{headers:gH()});if(!r.ok)throw new Error('rev '+r.status);return r.text()},
- async put(name,body,upd,id,rev){const meta={name,appProperties:{upd:String(upd),rev:String(rev||0),dev:String(GD.cfg.dev||'')}};if(!id)meta.parents=['appDataFolder'];const bd='b'+Date.now(),mp='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+bd+'--';
+ async put(name,body,upd,id,rev,n){const meta={name,appProperties:{upd:String(upd),rev:String(rev||0),dev:String(GD.cfg.dev||'')}};if(n!=null)meta.appProperties.n=String(n);if(!id)meta.parents=['appDataFolder'];const bd='b'+Date.now(),mp='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+body+'\r\n--'+bd+'--';
   const r=await fetch('https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=multipart&fields=id,modifiedTime,appProperties',{method:id?'PATCH':'POST',headers:Object.assign({'Content-Type':'multipart/related; boundary='+bd},gH()),body:mp});if(!r.ok)throw new Error('put '+r.status);const pj=await r.json();API._lp=pj;return pj.id},
- async meta(id){const r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?fields=id,name,modifiedTime,appProperties',{headers:gH()});if(!r.ok)throw new Error('meta '+r.status);return await r.json()},
  async del(id){await fetch('https://www.googleapis.com/drive/v3/files/'+id,{method:'DELETE',headers:gH()})}};
 function gLoad(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();if(GD.lp)return GD.lp;return GD.lp=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{GD.lp=null;no(new Error('تعذر تحميل مكتبة جوجل (تأكد من النت)'))};document.head.appendChild(s)})}
 async function gHash(s){return sha256Hex(String(s||'').trim().toLowerCase())}
@@ -2030,28 +2070,34 @@ function gTok(interactive,prompt){return new Promise((ok,no)=>{if(GD.tok&&Date.n
    GD.cfg.owner=GD.cfg.owner||em;GD.cfg.hint=em}catch(e){if(OWNER_HASH||GD.cfg.owner){try{google.accounts.oauth2.revoke(r.access_token)}catch(_){}return no(e)}}
   GD.tok=r.access_token;GD.exp=Date.now()+(r.expires_in||3600)*1e3;GD.cfg.conn=1;gsave();gTokSave();ok(GD.tok)},error_callback:e=>no(new Error((e&&e.type)||'popup'))});c.requestAccessToken(GD.cfg.hint&&!prompt?{prompt:'',hint:GD.cfg.hint}:{prompt:prompt||''})}catch(e){no(e)}};if(window.google&&google.accounts&&google.accounts.oauth2)run();else gLoad().then(run,no)})}
 function lkSet(on,msg,force){const e=document.getElementById('lk');if(!e)return;if(on&&!force&&!(location.protocol=='https:'&&GD.cfg.conn))return;clearTimeout(GD.lkT);if(!on){e.classList.remove('on','vis');return}e.classList.add('on');if(msg){const m=document.getElementById('lkm');if(m)m.textContent=msg;e.classList.add('vis')}else if(!e.classList.contains('vis')){const m=document.getElementById('lkm');if(m)m.textContent='جاري التحقق من الدرايف...';GD.lkT=setTimeout(()=>e.classList.add('vis'),1500)}}
-function netLockCheck(){if(location.protocol=='https:'&&!navigator.onLine){gSet('err');lkSet(true,'📡 مفيش اتصال بالإنترنت. الموقع مقفول لحد ما النت يرجع عشان مفيش أي عملية تضيع.',true);return true}return false}
+const LOCK_OFFLINE=false;/* true = يرجّع قفل الشاشة كامل لما النت يقطع */
+function syncPill(on,txt,mode){const e=document.getElementById('syp');if(!e)return;clearTimeout(GD.sypT);if(!on){e.className='';return}const show=()=>{e.textContent=txt||'';e.className='on '+(mode||'')};if(mode=='sync')GD.sypT=setTimeout(show,400);else show()}
+function sypTap(){if(GD.busy)return;GD.fromTap=1;gSync(true)}
+function netOff(){const off=location.protocol=='https:'&&!navigator.onLine;if(off){gSet('err');syncPill(true,'📡 مفيش نت — الشغل محفوظ على الجهاز وهيتزامن لما النت يرجع','off')}return off}
+function netLockCheck(){if(!netOff())return false;if(LOCK_OFFLINE){lkSet(true,'📡 مفيش اتصال بالإنترنت. الموقع مقفول لحد ما النت يرجع عشان مفيش أي عملية تضيع.',true);return true}return false}
 const gUpd=f=>+((f.appProperties||{}).upd||0),gRev=f=>+((f.appProperties||{}).rev||0);
 async function gVersions(api,files,body,upd){const vs=files.filter(f=>f.name.startsWith('v-')).sort((a,b)=>b.modifiedTime.localeCompare(a.modifiedTime));
  if(!vs[0]||Date.now()-new Date(vs[0].modifiedTime).getTime()>6*36e5){await api.put('v-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json',body,upd,0)}
  for(const f of vs.slice(4))await api.del(f.id)}
 function locSavePrev(dObj){try{const cur=JSON.stringify(dObj),oldP=localStorage.getItem('db_prev');if(oldP){const dp=JSON.parse(oldP),dr=JSON.parse(localStorage.getItem('db_rescue')||'null');if(!dr||((dp.tx||[]).length>=(dr.tx||[]).length))localStorage.setItem('db_rescue',oldP)}const dr2=JSON.parse(localStorage.getItem('db_rescue')||'null');if(!dr2||((dObj.tx||[]).length>=(dr2.tx||[]).length))localStorage.setItem('db_rescue',cur);localStorage.setItem('db_prev',cur)}catch(e){}}
-async function gPull(api,main,preData){const d=preData||JSON.parse(await api.get(main.id));if(!d.acc)throw new Error('ملف غير صالح');locSavePrev(S);
- S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});migAccUid(S);const rRev=Math.max(gRev(main),(+d.rev||0));if(rRev)S.rev=rRev;LASTJ='';save();GD.cfg.synced=gUpd(main)||(+d.upd||0);GD.cfg.syncedRev=S.rev||0;GD.cfg.syncedMod=main.modifiedTime||'';GD.cfg.fid=main.id;gsave();render();
+async function gPull(api,main,preData){const d=preData||JSON.parse(await api.get(main.id));if(!docOk(d))throw new Error('ملف غير صالح');bkLocal('pull',true);locSavePrev(S);const _mg=d.tx.some(x=>!x.uid||!x.updatedAt);
+ migTx(d);S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});migAccUid(S);const rRev=Math.max(gRev(main),(+d.rev||0));if(rRev)S.rev=rRev;LASTJ='';save();GD.cfg.synced=gUpd(main)||(+d.upd||0);GD.cfg.syncedRev=S.rev||0;GD.cfg.syncedMod=main.modifiedTime||'';GD.cfg.fid=main.id;gsave();if(_mg){S.rev=(+S.rev||0)+1;S.upd=Date.now();LASTJ='';save();GD.again=1}render();
  try{if($('sh')&&$('sh').className=='on'){
   const chkIds=[];['f','t','ed','cd'].forEach(k=>{const el=$(k);if(el&&+el.value)chkIds.push(+el.value)});
   if(chkIds.some(i=>!A(i))){closeSh();toast('⚠️ تم إغلاق النموذج لأن الحساب المختار تم حذفه من جهاز آخر');return}
   if(XON){if(typeof showSum=='function')showSum();if(typeof d3U=='function')d3U();if(typeof smR=='function')smR();if(typeof qStrip=='function')qStrip()}
   if(typeof eAc=='function'&&$('eac'))eAc();
  }}catch(e){}}
-async function gPush(api,files,main,snapRemote){
- if(main&&!(files&&files.length===0)){const cur=(await api.list()).find(f=>f.name=='ledger.json');if(!cur||cur.modifiedTime!==main.modifiedTime||gUpd(cur)!==gUpd(main)||gRev(cur)!==gRev(main))throw new Error('stale')}
+async function gPush(api,files,main,snapRemote,merged){
+ if(main&&!merged&&gGuardDecide((S.tx||[]).length,+((main.appProperties||{}).n||0)))throw new Error('رفض الرفع: النسخة المحلية أقل بكتير من نسخة الدرايف');
+ bkLocal('push');
+ if(main){const cur=(await api.list()).find(f=>f.name=='ledger.json');if(!cur||cur.modifiedTime!==main.modifiedTime||gUpd(cur)!==gUpd(main)||gRev(cur)!==gRev(main))throw new Error('stale')}
  if(snapRemote&&main){try{const rbTxt=typeof snapRemote=='string'?snapRemote:await api.get(main.id),rb=JSON.parse(rbTxt);if(rb&&rb.acc)await api.put('v-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'-auto.json',rbTxt,gUpd(main)||rb.upd||Date.now(),0,gRev(main)||rb.rev||0)}catch(e){}}
  const upd=S.upd||Date.now(),rev=S.rev||1;S.upd=upd;S.rev=rev;S.dev=GD.cfg.dev||'';
  const body=JSON.stringify(S);
- const id=await api.put('ledger.json',body,upd,main?main.id:0,rev);
+ const id=await api.put('ledger.json',body,upd,main?main.id:0,rev,(S.tx||[]).length);
  const chk=(api._lp&&api._lp.id==id&&api._lp.appProperties)?api._lp:(await api.list()).find(f=>f.name=='ledger.json');if(!chk||chk.id!==id||gUpd(chk)!==upd)throw new Error('verify');
- GD.cfg.fid=id;GD.cfg.synced=upd;GD.cfg.syncedRev=rev;GD.cfg.syncedMod=chk.modifiedTime||'';GD.cfg.lst={id:id,at:Date.now()};gsave();if(files&&files.length)gVersions(api,files,body,upd).catch(()=>{})}
+ GD.cfg.fid=id;GD.cfg.synced=upd;GD.cfg.syncedRev=rev;GD.cfg.syncedMod=chk.modifiedTime||'';gsave();gVersions(api,files,body,upd).catch(()=>{})}
 function gIsSup(big,small){try{const bt=big.tx||[],st=small.tx||[];if(bt.length<=st.length)return false;if((big.acc||[]).length<(small.acc||[]).length||(big.trash||[]).length>(small.trash||[]).length)return false;const bm=new Map();bt.forEach(x=>bm.set(x.id+'|'+x.ts,x.a+'|'+x.b+'|'+(x.edts||0)));return st.every(x=>bm.get(x.id+'|'+x.ts)===(x.a+'|'+x.b+'|'+(x.edts||0)))}catch(e){return false}}
 function gConflictUI(rb,ru,lu){return new Promise(res=>{
  const o0=$('gcfo');if(o0)o0.remove();
@@ -2089,87 +2135,99 @@ function gConflictUI(rb,ru,lu){return new Promise(res=>{
  $('gcfu').onclick=()=>{if(ln<rn&&!confirm('⚠️ تنبيه: نسخة هذا الجهاز ('+ln+' عملية) أقل من نسخة الدرايف ('+rn+' عملية). هل أنت متأكد من رفعها مكان الدرايف؟'))return;done('up')};
 })}
 const txKey=x=>x.uid||(x.id+'|'+x.ts+'|'+(x.a||0)+'|'+(x.b||0)+'|'+(x.f||0)+'|'+(x.t||0));
+/*V30M-BEGIN*/
 function gSmartMerge(loc,rem){
- const M=JSON.parse(JSON.stringify(loc));
- const delSet=new Set([...(loc.delUids||[]),...(rem.delUids||[])]);
- M.delUids=Array.from(delSet).slice(-5000);
- migAccUid(M);migAccUid(rem);
- const delAccSet=new Set([...(loc.delAccUids||[]),...(rem.delAccUids||[])]);
- M.delAccUids=Array.from(delAccSet).slice(-2000);
- M.acc=(M.acc||[]).filter(a=>!delAccSet.has(a.uid||('acc_l_'+a.id)));
- const accMap={},accUidMap={};M.acc.forEach(a=>{accMap[a.id]=a;accUidMap[a.uid]=a});
- (rem.acc||[]).forEach(ra=>{
-  const u=ra.uid||('acc_l_'+ra.id);if(delAccSet.has(u))return;
-  if(!accUidMap[u]&&!accMap[ra.id]){const c=JSON.parse(JSON.stringify(ra));c.uid=u;M.acc.push(c);accMap[c.id]=c;accUidMap[u]=c}
- });
- ['sett','short','att','prods','trash'].forEach(key=>{
-  const arr=M[key]||[],ids=new Set(arr.map(x=>x.id+'|'+(x.ts||x.s||x.at||0)));
-  (rem[key]||[]).forEach(item=>{const ik=item.id+'|'+(item.ts||item.s||item.at||0);if(!ids.has(ik)){arr.push(JSON.parse(JSON.stringify(item)));ids.add(ik)}});
-  M[key]=arr;
- });
- const prodMap={};(M.prods||[]).forEach(p=>prodMap[p.id]=p);
- const locMap=new Map(),usedIds=new Set();
- M.tx=(M.tx||[]).filter(lx=>{
-  const k=txKey(lx);
-  if(delSet.has(k)){
-   if(lx.f&&accMap[lx.f])accMap[lx.f].bal+=(lx.a||0);
-   if(lx.t&&accMap[lx.t])accMap[lx.t].bal-=(lx.b||0);
-   if(lx.k=='sale'&&lx.pid&&prodMap[lx.pid]&&prodMap[lx.pid].stock!=null)prodMap[lx.pid].stock+=lx.ret?-1:1;
-   return false;
-  }
-  locMap.set(k,lx);usedIds.add(lx.id);return true;
- });
- M.seq=Math.max(M.seq||2,rem.seq||2)+1;
- (rem.tx||[]).forEach(rx=>{
-  const k=txKey(rx);if(delSet.has(k))return;
-  const ex=locMap.get(k);
-  if(ex){
-   if((rx.edts||0)>(ex.edts||0)){
-    if(ex.f&&accMap[ex.f])accMap[ex.f].bal+=(ex.a||0);if(ex.t&&accMap[ex.t])accMap[ex.t].bal-=(ex.b||0);
-    Object.assign(ex,JSON.parse(JSON.stringify(rx)));
-    if(ex.f&&accMap[ex.f])accMap[ex.f].bal-=(ex.a||0);if(ex.t&&accMap[ex.t])accMap[ex.t].bal+=(ex.b||0);
+  if(!docOk(loc)||!docOk(rem))throw new Error('ملف غير صالح — لم يتم الدمج');
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const M=clone(loc),RM=clone(rem);
+  const delSet=new Set([...(loc.delUids||[]),...(rem.delUids||[])]);
+  M.delUids=Array.from(delSet).slice(-5000);
+  migTx(M);migTx(RM,delSet);
+  migAccUid(M);migAccUid(RM);
+  const delAccSet=new Set([...(loc.delAccUids||[]),...(rem.delAccUids||[])]);
+  M.delAccUids=Array.from(delAccSet).slice(-2000);
+  M.acc=(M.acc||[]).filter(a=>!delAccSet.has(a.uid||('acc_l_'+a.id)));
+  const accMap={},accUidMap={},newAcc=new Set();M.acc.forEach(a=>{accMap[a.id]=a;accUidMap[a.uid]=a});
+  (RM.acc||[]).forEach(ra=>{
+   const u=ra.uid||('acc_l_'+ra.id);if(delAccSet.has(u))return;
+   if(!accUidMap[u]&&!accMap[ra.id]){const c=clone(ra);c.uid=u;M.acc.push(c);accMap[c.id]=c;accUidMap[u]=c;newAcc.add(+c.id)}
+  });
+  ['sett','short','att','prods','trash'].forEach(key=>{
+   const arr=M[key]||[],ids=new Set(arr.map(x=>x.id+'|'+(x.ts||x.s||x.at||0)));
+   (RM[key]||[]).forEach(item=>{const ik=item.id+'|'+(item.ts||item.s||item.at||0);if(!ids.has(ik)){arr.push(clone(item));ids.add(ik)}});
+   M[key]=arr;
+  });
+  const prodMap={};(M.prods||[]).forEach(p=>prodMap[p.id]=p);
+  /* أثر العملية على الأرصدة/المخزون (sg=+1 إضافة، -1 إزالة). الحسابات اللي جت جديدة من الطرف التاني رصيدها جاهز فبنتخطاها */
+  const eff=(v,sg)=>{if(!v||v.deleted)return;
+   if(v.f&&accMap[v.f]&&!newAcc.has(+v.f))accMap[v.f].bal-=sg*(v.a||0);
+   if(v.t&&accMap[v.t]&&!newAcc.has(+v.t))accMap[v.t].bal+=sg*(v.b||0);
+   if(v.k=='sale'&&v.pid&&prodMap[v.pid]&&prodMap[v.pid].stock!=null)prodMap[v.pid].stock+=sg*(v.ret?1:-1)};
+  M.seq=Math.max(M.seq||2,RM.seq||2)+1;
+  const lm=bestMap(M),rm=bestMap(RM),all=Array.from(new Set([...lm.keys(),...rm.keys()])).sort();
+  const lg=new Map();(M.tx||[]).forEach(x=>{if(x.g){let t=lg.get(x.g);if(!t)lg.set(x.g,t=new Set());t.add(x.uid)}});
+  const sameG=new Set();(RM.tx||[]).forEach(x=>{if(x.g&&lg.has(x.g)&&lg.get(x.g).has(x.uid))sameG.add(x.g)});
+  const gmap=new Map(),mapG=g=>{if(!g||!lg.has(g)||sameG.has(g))return g;if(!gmap.has(g))gmap.set(g,M.seq++);return gmap.get(g)};
+  const usedIds=new Set((M.tx||[]).map(x=>x.id)),outLive=[],outDel=[];
+  all.forEach(u=>{
+   const l=lm.get(u),r=rm.get(u);let w=(l&&r)?(txBeats(r,l)?r:l):(l||r);
+   if(delSet.has(u)&&!w.deleted)w=Object.assign(clone(w),{deleted:true,updatedAt:new Date(tms(w.updatedAt)+1).toISOString(),rev:(+w.rev||0)+1});
+   const lE=(l&&!l.deleted)?l:null,wE=!w.deleted?w:null;
+   if(w.deleted){outDel.push(clone(w))}
+   else{
+    let o=w;
+    if(w!==l){o=clone(w);if(lE)o.id=lE.id;else if(o.id==null||usedIds.has(o.id))o.id=M.seq++;usedIds.add(o.id);if(o.g)o.g=mapG(o.g)}
+    outLive.push(o);
    }
-  }else{
-   const c=JSON.parse(JSON.stringify(rx));
-   if(usedIds.has(c.id))c.id=M.seq++;
-   usedIds.add(c.id);M.tx.push(c);locMap.set(k,c);
-   if(c.f&&accMap[c.f])accMap[c.f].bal-=(c.a||0);
-   if(c.t&&accMap[c.t])accMap[c.t].bal+=(c.b||0);
-   if(c.k=='sale'&&c.pid&&prodMap[c.pid]&&prodMap[c.pid].stock!=null)prodMap[c.pid].stock+=c.ret?1:-1;
-  }
- });
- M.expFix={shop:[...new Set([...((M.expFix||{}).shop||[]),...((rem.expFix||{}).shop||[])])],me:[...new Set([...((M.expFix||{}).me||[]),...((rem.expFix||{}).me||[])])]};
- M.rev=Math.max(+loc.rev||0,+rem.rev||0)+1;
- M.dev=GD.cfg.dev||'';
- M.upd=Date.now();
- return M;
+   if(lE!==wE){eff(lE,-1);eff(wE,1)}
+  });
+  outLive.sort((p,q)=>(q.ts-p.ts)||(q.id-p.id));
+  M.tx=outLive;M.txDel=outDel;
+  let mx=0;M.tx.forEach(x=>{if(+x.id>mx)mx=+x.id});if(M.seq<=mx)M.seq=mx+1;
+  M.migTx=M.migTx||RM.migTx||{v:1,at:isoNow(),n:0};
+  M.expFix={shop:[...new Set([...((M.expFix||{}).shop||[]),...((RM.expFix||{}).shop||[])])],me:[...new Set([...((M.expFix||{}).me||[]),...((RM.expFix||{}).me||[])])]};
+  M.rev=Math.max(+loc.rev||0,+rem.rev||0)+1;
+  M.dev=GD.cfg.dev||'';
+  M.upd=Date.now();
+  return M;
 }
+/*V30M-END*/
+async function gMergeFlow(api,files,main,lr,lu){
+ const ru=gUpd(main),rr=gRev(main),rm=main.modifiedTime||'';
+ const rbTxt=await api.get(main.id);let rb=null;try{rb=JSON.parse(rbTxt)}catch(e){rb=null}
+ if(!docOk(rb))throw new Error('ملف الدرايف غير صالح — اتلغى الدمج والرفع');
+ if(JSON.stringify(rb,_sFilt)===JSON.stringify(S,_sFilt)){S.rev=Math.max(lr,rr,+rb.rev||0);LASTJ='';save();GD.cfg.synced=Math.max(ru,lu);GD.cfg.syncedRev=S.rev||0;GD.cfg.syncedMod=rm;gsave();return'same'}
+ bkLocal('merge',true);locSavePrev(S);
+ S=gSmartMerge(S,rb);
+ S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});
+ LASTJ='';save();render();
+ await gPush(api,files,main,rbTxt,true);
+ return'up'}
+/* حماية من الرفع الفاضي: لو المحلي فاضي أو أقل من نص عمليات الدرايف → ادمج/اسحب بدل ما ترفع */
+async function gGuard(api,main){const ln=(S.tx||[]).length;let rn=(main.appProperties||{}).n;rn=(rn==null||rn==='')?null:+rn;
+ if(rn==null){const d=JSON.parse(await api.get(main.id));if(!docOk(d))throw new Error('ملف الدرايف غير صالح — اتلغى الرفع');rn=d.tx.length}
+ return gGuardDecide(ln,rn)}
 async function syncCore(api){const files=await api.list(),main=files.find(f=>f.name=='ledger.json'),lu=S.upd||0,lr=S.rev||0,ls=GD.cfg.synced||0,lsr=GD.cfg.syncedRev||0,lsm=GD.cfg.syncedMod||'';
  if(!main){await gPush(api,files,null);return'up'}
  const ru=gUpd(main),rr=gRev(main),rm=main.modifiedTime||'';
  const localChanged=(lr>lsr)||(lu>ls);
  const remoteChanged=lsm?(rm!==lsm):(rr>lsr||ru>ls);
  if(!localChanged&&!remoteChanged){GD.cfg.synced=Math.max(ls,ru);GD.cfg.syncedRev=Math.max(lsr,rr);if(rm)GD.cfg.syncedMod=rm;gsave();return'same'}
- if(remoteChanged&&localChanged){
-  let rb=null,rbTxt='';
-  try{rbTxt=await api.get(main.id);rb=JSON.parse(rbTxt);if(JSON.stringify(rb,_sFilt)===JSON.stringify(S,_sFilt)){S.rev=Math.max(lr,rr,+rb.rev||0);LASTJ='';save();GD.cfg.synced=Math.max(ru,lu);GD.cfg.syncedRev=S.rev||0;GD.cfg.syncedMod=rm;gsave();return'same'}}catch(e){}
-  if(!rb||!rb.acc){await gPush(api,files,main);return'up'}
-  locSavePrev(S);
-  S=gSmartMerge(S,rb);
-  S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});
-  LASTJ='';save();render();
-  await gPush(api,files,main,rbTxt);
-  return'up';
- }
+ if(remoteChanged&&localChanged)return await gMergeFlow(api,files,main,lr,lu);
  if(remoteChanged){await gPull(api,main);return'down'}
- if(localChanged){await gPush(api,files,main);return'up'}
+ if(localChanged){if(await gGuard(api,main))return await gMergeFlow(api,files,main,lr,lu);await gPush(api,files,main);return'up'}
  return'same'}
-async function gSync(manual){if(netLockCheck())return;if(!GD.cfg.cid||!GD.cfg.conn)return;if(GD.busy){GD.again=1;return}GD.lastChk=Date.now();GD.busy=1;gSet('sync');
- try{try{await gTok(manual)}catch(e){if(String(e&&e.message)=='auth'&&!manual&&Date.now()-(GD.silentAt||0)>60000){GD.silentAt=Date.now();await gTok(true)}else throw e}let r;for(let i=0;;i++){try{r=await syncCore(API);break}catch(e){if(String(e&&e.message)=='stale'&&i<3)continue;throw e}}if(r=='cancel'){gSet('auth');lkSet(true,'المزامنة اتلغت. اضغط حاول تاني.');if(manual)toast('تم الإغلاق بدون أي تغيير');return}GD.lastOk=Date.now();GD.cfg.last=Date.now();gsave();gSet('ok');lkSet(false);if(manual)toast(r=='up'?'✓ تم رفع النسخة':r=='down'?'✓ تم تحميل نسخة الدرايف':'✓ كل شيء متزامن')}
- catch(e){let m=String(e&&e.message||e);if(/\b401\b/.test(m)){gTokClr();m='auth'}lkOrNotice(m=='auth'||/popup/.test(m)?'محتاج دخول جوجل (مرة واحدة). اضغط في أي مكان.':'تعذرت المزامنة مع الدرايف ('+m.slice(0,40)+'). اضغط حاول تاني.');if(m=='auth'){gSet('auth');gArm()}else if(/popup/.test(m)){gSet('auth');GD.noArm=Date.now()+180000;if(!GD.fromTap&&manual)toast('اسمح بالنوافذ المنبثقة للموقع ثم اضغط ☁️ تاني')}else{gSet('err');if(manual&&!GD.fromTap)toast('تعذرت المزامنة: '+m.slice(0,60))}}finally{GD.busy=0;GD.fromTap=0;if(GD.again){GD.again=0;setTimeout(()=>gSync(false),300)}}}
+async function gSync(manual){if(netOff())return;if(!GD.cfg.cid||!GD.cfg.conn)return;if(GD.busy){GD.again=1;return}GD.lastChk=Date.now();GD.busy=1;gSet('sync');syncPill(true,'🔄 بيزامن...','sync');
+ try{try{await gTok(manual)}catch(e){if(String(e&&e.message)=='auth'&&!manual&&Date.now()-(GD.silentAt||0)>60000){GD.silentAt=Date.now();await gTok(true)}else throw e}let r;for(let i=0;;i++){try{r=await syncCore(API);break}catch(e){if(String(e&&e.message)=='stale'&&i<3)continue;throw e}}if(r=='cancel'){gSet('auth');syncPill(true,'☁️ المزامنة اتلغت — اضغط للمحاولة','err');if(manual)toast('تم الإغلاق بدون أي تغيير');return}GD.lastOk=Date.now();GD.cfg.last=Date.now();gsave();gSet('ok');lkSet(false);syncPill(false);if(manual)toast(r=='up'?'✓ تم رفع النسخة':r=='down'?'✓ تم تحميل نسخة الدرايف':'✓ كل شيء متزامن')}
+ catch(e){let m=String(e&&e.message||e);if(/\b401\b/.test(m)){gTokClr();m='auth'}
+ const hard=!GD.cfg.synced&&!GD.cfg.last;/* الجهاز عمره ما اتزامن = مفيش نسخة محلية موثوقة → قفل حقيقي */
+ if(m=='auth'){gSet('auth');if(hard){lkSet(true,'محتاج دخول جوجل (مرة واحدة). اضغط في أي مكان.');gArm()}else syncPill(true,'☁️⚠️ محتاج دخول جوجل — اضغط هنا','err')}
+ else if(/popup/.test(m)){gSet('auth');GD.noArm=Date.now()+180000;if(hard)lkSet(true,'محتاج دخول جوجل (مرة واحدة). اضغط في أي مكان.');else syncPill(true,'☁️⚠️ اسمح بالنوافذ المنبثقة ثم اضغط هنا','err');if(!GD.fromTap&&manual)toast('اسمح بالنوافذ المنبثقة للموقع ثم اضغط ☁️ تاني')}
+ else{gSet('err');if(hard)lkSet(true,'تعذرت المزامنة مع الدرايف ('+m.slice(0,40)+'). اضغط حاول تاني.');else syncPill(true,'☁️❌ تعذرت المزامنة ('+m.slice(0,40)+') — اضغط للمحاولة','err');if(manual&&!GD.fromTap)toast('تعذرت المزامنة: '+m.slice(0,60))}}
+finally{GD.busy=0;GD.fromTap=0;if(GD.again){GD.again=0;setTimeout(()=>gSync(false),300)}}}
 function gArm(){if(GD.armed||Date.now()<(GD.noArm||0))return;GD.armed=1;document.addEventListener('click',e=>{GD.armed=0;if(GD.busy||(e&&e.target&&e.target.closest&&e.target.closest('#lk')))return;GD.fromTap=1;gSync(true)},{once:true,capture:true})}
-function cloudDirty(){if(netLockCheck())return;if(!GD.cfg.conn)return;clearTimeout(GD.t);GD.t=setTimeout(()=>gSync(false),2000)}
-function gQuickCheck(force){if(netLockCheck())return;if(!GD.cfg.conn||!GD.cfg.cid||GD.busy||document.hidden)return;if(!GD.tok||Date.now()>=GD.exp-60000)return;const now=Date.now(),gap=force?2000:6000;if(now-(GD.lastChk||0)<gap)return;GD.lastChk=now;gSync(false)}
+function cloudDirty(){if(netOff())return;if(!GD.cfg.conn)return;clearTimeout(GD.t);GD.t=setTimeout(()=>gSync(false),2000)}
+function gQuickCheck(force){if(netOff())return;if(!GD.cfg.conn||!GD.cfg.cid||GD.busy||document.hidden)return;if(!GD.tok||Date.now()>=GD.exp-60000)return;const now=Date.now(),gap=force?2000:6000;if(now-(GD.lastChk||0)<gap)return;GD.lastChk=now;gSync(false)}
 async function gConnect(){const v=($('gcid')||{}).value;if(v)GD.cfg.cid=v.trim();if(!GD.cfg.cid)return toast('اكتب الـ Client ID أولًا');gsave();
  try{await gTok(true,'select_account');GD.cfg.conn=1;gsave();closeSh();await gSync(true)}catch(e){toast('تعذر تسجيل الدخول: '+(e.message||e).toString().slice(0,60))}}
 function gDisc(){if(!confirm('إلغاء الربط؟ البيانات المحلية والنسخ على الدرايف تفضل زي ما هي.'))return;try{if(GD.tok&&window.google)google.accounts.oauth2.revoke(GD.tok)}catch(e){}gTokClr();GD.cfg.conn=0;gsave();gSet('off');closeSh();toast('تم إلغاء الربط');gateShow()}
@@ -2189,7 +2247,7 @@ function locBkHtml(){const L=['db_prev','db_rescue'].map(locBkInfo).filter(Boole
    <button class="btn g" style="margin:0;padding:10px 14px;border:1px solid var(--ln);font-size:14px;white-space:nowrap" onclick="gDlLoc('${x.k}')">💾 تنزيل</button>
   </div>
  </div>`).join('')}
-function gApplyData(d){if(!d||!d.acc)throw new Error('ملف غير صالح');try{localStorage.setItem('db_before_restore',JSON.stringify(S))}catch(e){}S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});S.rev=Math.max(+S.rev||0,GD.cfg.syncedRev||0)+1;S.upd=Date.now();LASTJ='';save();render();closeSh();toast('✓ تمت الاستعادة بنجاح — جاري رفعها للدرايف');gSync(true)}
+function gApplyData(d){if(!d||!d.acc)throw new Error('ملف غير صالح');try{localStorage.setItem('db_before_restore',JSON.stringify(S))}catch(e){}migTx(d);S=d;S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});S.rev=Math.max(+S.rev||0,GD.cfg.syncedRev||0)+1;S.upd=Date.now();LASTJ='';save();render();closeSh();toast('✓ تمت الاستعادة بنجاح — جاري رفعها للدرايف');gSync(true)}
 function gRestoreLoc(k){askPin(()=>{if(!confirm('استعادة النسخة المحفوظة على هذا الجهاز واعتمادها كأحدث نسخة ورفعها لجوجل درايف؟'))return;try{const d=JSON.parse(localStorage.getItem(k)||'null');gApplyData(d)}catch(e){toast('تعذرت الاستعادة: '+(e.message||e))}})}
 function gDlLoc(k){try{const data=localStorage.getItem(k);if(!data)return toast('غير موجودة');const u=URL.createObjectURL(new Blob([data],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='local-backup-'+k+'-'+ymd()+'.json';l.click();toast('✓ تم تنزيل الملف')}catch(e){toast('تعذر التنزيل')}}
 async function gInspect(fid,rid,elId){const el=$(elId);if(el)el.textContent='⏳ جاري الفحص...';try{await gTok(true);const txt=rid?await API.getRev(fid,rid):await API.get(fid),d=JSON.parse(txt),tx=d.tx||[],last=tx[0];if(el)el.innerHTML=`<b style="color:var(--gr)">${tx.length} عملية</b>`+(last?` • آخر عملية: ${esc(last.d)} ${hm(last.ts)} (${fmt(last.a||last.b||0)} ج)`:'')}catch(e){if(el)el.textContent='تعذر الفحص'}}
@@ -2216,15 +2274,16 @@ async function gVers(){try{await gTok(true);const all=await API.list(),main=all.
  sheet('🕘 النسخ والاستعادة',locBkHtml()+revH+perH)}catch(e){sheet('🕘 النسخ والاستعادة',locBkHtml()+'<div class=alert>تعذر الاتصال بالدرايف: '+esc((e.message||e).toString().slice(0,60))+'</div>')}}
 function gRestore(id){askPin(async()=>{if(!confirm('استعادة هذه النسخة مكان البيانات الحالية؟ (هتتحفظ نسخة محلية قبلها)'))return;try{await gTok(true);const d=JSON.parse(await API.get(id));gApplyData(d)}catch(e){toast('تعذرت الاستعادة: '+(e.message||e).toString().slice(0,60))}})}
 function gRestoreRev(fid,rid){askPin(async()=>{if(!confirm('استعادة هذا التعديل من سجل جوجل درايف مكان البيانات الحالية؟'))return;try{await gTok(true);const d=JSON.parse(await API.getRev(fid,rid));gApplyData(d)}catch(e){toast('تعذرت الاستعادة: '+(e.message||e).toString().slice(0,60))}})}
+function diagHtml(){try{const t=S.tx||[],w=t.filter(x=>x.uid).length,d=(S.txDel||[]).length,l=GD.cfg.last?new Date(GD.cfg.last).toLocaleString('ar-EG'):'—';return `<div style="font-size:12px;color:var(--mu);line-height:1.8;margin:8px 0;padding:8px 10px;border:1px dashed var(--ln);border-radius:10px">🩺 العمليات: <b>${t.length}</b> • بمعرّف: <b>${w}</b> • محذوفة محفوظة: <b>${d}</b><br>آخر مزامنة: ${l}<br>الجهاز: <span style="direction:ltr;display:inline-block">${esc(devId())}</span></div>`}catch(e){return ''}}
 function cloudUI(){const ok=location.protocol=='https:'||location.hostname=='localhost',c=GD.cfg,st={off:'غير متصل',ok:'متزامن ✓',sync:'جاري المزامنة...',auth:'محتاج تأكيد (اضغط أي مكان)',err:'تعذرت المزامنة / لا يوجد نت'}[GST];
- sheet('☁️ جوجل درايف · إصدار 29',(ok?'':'<div class=alert>⚠️ تسجيل الدخول بجوجل لا يعمل إلا لو التطبيق مفتوح من رابط https (بعد رفعه على الاستضافة). الآن مفتوح كملف.</div>')+
- locBkHtml()+
+ sheet('☁️ جوجل درايف · إصدار 30',(ok?'':'<div class=alert>⚠️ تسجيل الدخول بجوجل لا يعمل إلا لو التطبيق مفتوح من رابط https (بعد رفعه على الاستضافة). الآن مفتوح كملف.</div>')+
+ diagHtml()+locBkHtml()+
  `<p style="color:var(--mu);font-size:13px">بيحفظ نسخة تلقائيًا بعد كل تعديل في مجلد مخفي خاص بالتطبيق على درايفك، وبيحتفظ بآخر 5 نسخ.</p>
  <label>Google Client ID</label><input id=gcid value="${c.cid||''}" placeholder="xxxx.apps.googleusercontent.com" style="direction:ltr">
  ${c.conn?`<p>الحالة: <b>${st}</b>${c.last?'<br><small>آخر مزامنة: '+new Date(c.last).toLocaleString('ar-EG')+'</small>':''}</p><button class=btn onclick="askPin(()=>gSync(true))">🔄 مزامنة الآن</button><button class="btn g" onclick="gCopyHash()">🔒 نسخ بصمة حسابي (OWNER_HASH)</button><button class="btn g" onclick="askPin(()=>gVers())">🕘 النسخ السابقة / استعادة</button><button class="btn g" onclick="gSetCid()">💾 حفظ الـ Client ID</button><button class="btn d" onclick="gDisc()">⏏️ إلغاء الربط</button>`:`<button class=btn onclick="gConnect()">🔗 تسجيل الدخول بحساب جوجل</button>`}`)}
 async function gCopyHash(){if(!GD.cfg.hint)return toast('سجّل الدخول أولًا');const h=await gHash(GD.cfg.hint);copyNo(h);toast('✓ تم نسخ بصمة حسابك — ضعها في OWNER_HASH')}
 function gSetCid(){GD.cfg.cid=($('gcid').value||'').trim();gsave();toast('✓ تم الحفظ')}
-window.addEventListener('online',()=>{if(GD.cfg.conn)gSync(false);else lkSet(false)});window.addEventListener('offline',()=>netLockCheck());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(GD.cfg.conn&&!GD.busy&&((S.rev||0)>(GD.cfg.syncedRev||0)||(S.upd||0)>(GD.cfg.synced||0))){clearTimeout(GD.t);gSync(false)}}else{if(!netLockCheck()&&GD.cfg.conn){if(GD.busy||Date.now()-(GD.lastOk||0)<2500)return;lkSet(true);gSync(false)}}});
+window.addEventListener('online',()=>{if(GD.cfg.conn)gSync(false);else{lkSet(false);syncPill(false)}});window.addEventListener('offline',()=>netLockCheck());document.addEventListener('visibilitychange',()=>{if(document.hidden){if(GD.cfg.conn&&!GD.busy&&((S.rev||0)>(GD.cfg.syncedRev||0)||(S.upd||0)>(GD.cfg.synced||0))){clearTimeout(GD.t);gSync(false)}}else{if(!netOff()&&GD.cfg.conn){if(GD.busy||Date.now()-(GD.lastOk||0)<2500)return;gSync(false)}}});
 
 /* ===== بوابة الدخول بحساب جوجل ===== */
 const GCID='';/* ← ضع هنا الـ Client ID بتاعك بعد إنشائه في Google Cloud (انظر README) */
@@ -2233,230 +2292,10 @@ if(!GD.cfg.cid&&GCID){GD.cfg.cid=GCID;gsave()}
 function gateShow(){const g=document.getElementById('gate');if(!g)return;const need=location.protocol=='https:'&&!GD.cfg.conn;g.classList.toggle('on',need);const i=document.getElementById('gcid0');if(i)i.style.display=GD.cfg.cid?'none':''}
 async function gateLogin(){const e=document.getElementById('gerr'),i=document.getElementById('gcid0');e.textContent='';if(i&&i.value.trim())GD.cfg.cid=i.value.trim();if(!GD.cfg.cid){e.textContent='اكتب الـ Client ID أولًا';if(i)i.style.display='';return}gsave();
  try{await gTok(true,'select_account');GD.cfg.conn=1;gsave();gateShow();await gSync(true)}catch(x){e.textContent='تعذر تسجيل الدخول: '+String((x&&x.message)||x).slice(0,80)}}
-/* ===== v70: صور الحسابات في ملف منفصل + كاش قائمة الدريڤ ===== */
-var ICO=(function(){try{var o=JSON.parse(localStorage.getItem('icons'));return o&&typeof o=='object'?o:{}}catch(e){return{}}})();
-function icSave(){try{localStorage.setItem('icons',JSON.stringify(ICO))}catch(e){}}
-function setIconDirty(v){try{if(v)localStorage.setItem('icondirty','1');else localStorage.removeItem('icondirty')}catch(e){}}
-function iconDirty(){try{return localStorage.getItem('icondirty')==='1'}catch(e){return false}}
-function icGet(a){return a&&ICO[a.id]?(ICO[a.id].d||''):''}
-var ICPT=null;
-function icSet(id,d){if(!d)return;ICO[id]={d:d,u:Date.now()};icSave();setIconDirty(1);icPushSoon()}
-function icDel(id){if(!ICO[id])return;delete ICO[id];icSave();setIconDirty(1);icPushSoon()}
-function icPushSoon(){clearTimeout(ICPT);ICPT=setTimeout(function(){if(GD.cfg.conn)iconsSync(API,'push').catch(function(){})},600)}
-function migIcons(){
- if(S.migI==='i70')return;
- lsBak('db_imgbak');
- var n=0;
- (S.acc||[]).forEach(function(a){if(a.img){if(!ICO[a.id])ICO[a.id]={d:a.img,u:Date.now()};delete a.img;n++}});
- icSave();S.migI='i70';LASTJ='';save();if(n)setIconDirty(1);
-}
-async function iconsSync(api,mode){
- try{
-  if(mode=='push'){
-   if(!iconDirty())return;
-   var pid=GD.cfg.icid||0;
-   if(!pid){var pf=(await api.list()).filter(function(x){return x.name=='icons.json'})[0];if(pf){pid=pf.id;GD.cfg.icid=pid}}
-   var pbody=JSON.stringify(ICO),nid=await api.put('icons.json',pbody,Date.now(),pid,1);
-   GD.cfg.icid=nid;gsave();setIconDirty(0);
-   try{var pm=await api.meta(nid);GD.cfg.icmod=String(pm.modifiedTime||'');GD.cfg.icchk=Date.now();gsave()}catch(e){}
-   return;
-  }
-  var icid=GD.cfg.icid||0,meta=null;
-  var sess=GD.cfg.icsess||'';
-  var due=!Object.keys(ICO).length||sess!==DEV_ID()||(Date.now()-(+GD.cfg.icchk||0)>6e5);
-  if(due){GD.cfg.icsess=DEV_ID();gsave()}
-  if(icid&&due){try{meta=await api.meta(icid);GD.cfg.icchk=Date.now();gsave()}catch(e){icid=0;GD.cfg.icid=0;gsave()}}
-  if(!icid){
-   var fs=await api.list(),f=fs.filter(function(x){return x.name=='icons.json'})[0];
-   if(f){icid=f.id;GD.cfg.icid=icid;meta=f;gsave()}
-  }
-  var rm=meta?String(meta.modifiedTime||''):'';
-  if(icid&&rm&&rm!==(GD.cfg.icmod||'')){
-   var t=await api.get(icid),r=JSON.parse(t||'{}'),ch=0;
-   Object.keys(r).forEach(function(k){if(!ICO[k]||(r[k].u||0)>(ICO[k].u||0)){ICO[k]=r[k];ch++}});
-   if(ch){icSave();try{render()}catch(e){}}
-   GD.cfg.icmod=rm;gsave();
-  }
-  if(iconDirty()){
-   var body=JSON.stringify(ICO),id=await api.put('icons.json',body,Date.now(),icid,1);
-   GD.cfg.icid=id;gsave();setIconDirty(0);
-   try{var m2=await api.meta(id);GD.cfg.icmod=String(m2.modifiedTime||'');gsave()}catch(e){}
-  }
- }catch(e){}
-}
-/* ===== v69: معرّف فريد + دمج اتحاد + فتح فوري ===== */
-function newUID(){try{return Date.now().toString(36)+'-'+crypto.randomUUID()}catch(e){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)}}
-function h36(s){let x=5381;for(let i=0;i<s.length;i++){x=((x<<5)+x+s.charCodeAt(i))>>>0}return x.toString(36)}
-function DEV_ID(){try{let d=localStorage.getItem('devid');if(!d){d='d'+Math.random().toString(36).slice(2,10);localStorage.setItem('devid',d)}return d}catch(e){return 'd0'}}
-function isDirty(){try{return localStorage.getItem('dirty')==='1'}catch(e){return false}}
-function setDirty(v){try{if(v)localStorage.setItem('dirty','1');else localStorage.removeItem('dirty')}catch(e){}}
-function lsBak(k){try{localStorage.setItem(k,JSON.stringify(S))}catch(e){}}
-function txStamp(x){return String(x.updatedAt||'')+'|'+String(x.rev||0).padStart(8,'0')+'|'+String(x.deviceId||'')}
-function newerX(a,b){const ka=txStamp(a),kb=txStamp(b);if(ka!==kb)return ka>kb;return String(txKey(a))>String(txKey(b))}
-function migUids(){
- if(S.mig==='u69')return;
- lsBak('db_migbak');
- const g={};
- (S.tx||[]).forEach(x=>{if(x.uid)return;const k=[x.k||'',x.d||'',x.ts||0,x.a||0,x.b||0,x.f||0,x.t||0,String(x.n||'').trim()].join('|');(g[k]=g[k]||[]).push(x)});
- Object.keys(g).forEach(k=>{const L=g[k];L.sort((a,b)=>(a.ts||0)-(b.ts||0)||(a.id||0)-(b.id||0));L.forEach((x,i)=>{x.uid='h'+h36(k+'#'+i)})});
- const now=new Date().toISOString();
- (S.tx||[]).forEach(x=>{if(!x.uid)x.uid=newUID();if(!x.createdAt)x.createdAt=new Date(x.ts||Date.now()).toISOString();if(!x.updatedAt)x.updatedAt=new Date(x.ts||Date.now()).toISOString();if(x.rev==null)x.rev=1;if(x.deviceId==null)x.deviceId=''});
- S.mig='u69';S.rev=(+S.rev||0)+1;LASTJ='';save();setDirty(1);
-}
-const _addTx0=addTx;
-addTx=function(o){
- o.uid=(o.uid&&!(S.delUids||[]).includes(o.uid))?o.uid:newUID();
- o.createdAt=o.createdAt||new Date(o.ts||Date.now()).toISOString();
- o.updatedAt=new Date().toISOString();
- o.rev=(o.rev||0)+1;o.deviceId=DEV_ID();
- return _addTx0(o);
-};
-gSmartMerge=function(loc,rem){
- lsBak('db_syncbak');
- const M=JSON.parse(JSON.stringify(loc));
- const delSet=new Set([...(loc.delUids||[]),...(rem.delUids||[])]);
- M.delUids=Array.from(delSet).slice(-8000);
- migAccUid(M);migAccUid(rem);
- const delAccSet=new Set([...(loc.delAccUids||[]),...(rem.delAccUids||[])]);
- M.delAccUids=Array.from(delAccSet).slice(-2000);
- M.acc=(M.acc||[]).filter(a=>!delAccSet.has(a.uid||('acc_l_'+a.id)));
- const accMap={},accUidMap={};M.acc.forEach(a=>{accMap[a.id]=a;accUidMap[a.uid]=a});
- (rem.acc||[]).forEach(ra=>{const u=ra.uid||('acc_l_'+ra.id);if(delAccSet.has(u))return;
-  if(!accUidMap[u]&&!accMap[ra.id]){const c=JSON.parse(JSON.stringify(ra));c.uid=u;M.acc.push(c);accMap[c.id]=c;accUidMap[u]=c}});
- ['sett','short','att','prods','trash'].forEach(key=>{
-  const arr=M[key]||[],ids=new Set(arr.map(x=>x.id+'|'+(x.ts||x.s||x.at||0)));
-  (rem[key]||[]).forEach(item=>{const ik=item.id+'|'+(item.ts||item.s||item.at||0);if(!ids.has(ik)){arr.push(JSON.parse(JSON.stringify(item)));ids.add(ik)}});
-  M[key]=arr;
- });
- const prodMap={};(M.prods||[]).forEach(p=>prodMap[p.id]=p);
- const revBal=(x,s)=>{if(!x)return;if(x.f&&accMap[x.f])accMap[x.f].bal+=s*(x.a||0);if(x.t&&accMap[x.t])accMap[x.t].bal-=s*(x.b||0);if(x.k=='sale'&&x.pid&&prodMap[x.pid]&&prodMap[x.pid].stock!=null)prodMap[x.pid].stock+=s*(x.ret?-1:1)};
- let next=Math.max(M.seq||2,rem.seq||2);
- (M.tx||[]).forEach(x=>{if(+x.id>=next)next=+x.id+1});(rem.tx||[]).forEach(x=>{if(+x.id>=next)next=+x.id+1});
- const used=new Set(),map=new Map();
- M.tx=(M.tx||[]).filter(lx=>{
-  const k=txKey(lx);
-  if(delSet.has(k)){revBal(lx,1);return false}
-  const ex=map.get(k);
-  if(ex){if(newerX(lx,ex)){revBal(ex,1);map.set(k,lx);return false}revBal(lx,1);return false}
-  map.set(k,lx);used.add(lx.id);return true;
- });
- (rem.tx||[]).forEach(rx=>{
-  const k=txKey(rx);if(delSet.has(k))return;
-  const ex=map.get(k);
-  if(ex){
-   if(newerX(rx,ex)){
-    revBal(ex,1);
-    const keepId=ex.id;
-    Object.assign(ex,JSON.parse(JSON.stringify(rx)));
-    ex.id=keepId;
-    revBal(ex,-1);
-   }
-   return;
-  }
-  const c=JSON.parse(JSON.stringify(rx));
-  if(c.id==null||used.has(c.id))c.id=next++;
-  used.add(c.id);M.tx.push(c);map.set(k,c);revBal(c,-1);
- });
- M.seq=Math.max(next,M.seq||2,rem.seq||2);
- M.expFix={shop:[...new Set([...((M.expFix||{}).shop||[]),...((rem.expFix||{}).shop||[])] )],me:[...new Set([...((M.expFix||{}).me||[]),...((rem.expFix||{}).me||[])] )]};
- M.rev=Math.max(+loc.rev||0,+rem.rev||0)+1;
- M.dev=GD.cfg.dev||'';
- M.upd=Date.now();
- return M;
-};
-async function gPickMain(api){
- const c=GD.cfg.lst;
- if(c&&c.id&&Date.now()-(+c.at||0)<864e5){
-  try{const m=await api.meta(c.id);return{files:[],main:m,cached:1}}catch(e){GD.cfg.lst=0;gsave()}
- }
- const files=await api.list(),L=files.filter(f=>f.name=='ledger.json');
- if(!L.length)return{files:files,main:null};
- L.sort((a,b)=>String(b.modifiedTime||'').localeCompare(String(a.modifiedTime||''))||(gUpd(b)-gUpd(a)));
- GD.cfg.lst={id:L[0].id,at:Date.now()};gsave();
- return{files:files,main:L[0]};
-}
-syncCore=async function(api){
- const P=await gPickMain(api),files=P.files,main=P.main;
- const lr=+S.rev||0,lsr=+GD.cfg.syncedRev||0,lsm=GD.cfg.syncedMod||'';
- if(!main){await gPush(api,files,null);return'up'}
- const ru=gUpd(main),rr=gRev(main),rm=main.modifiedTime||'';
- const localChanged=isDirty()||(lr>lsr);
- const remoteChanged=lsm?(rm!==lsm):(rr>lsr||ru>lsr||ru>0&&!lsm);
- if(!localChanged&&!remoteChanged){GD.cfg.synced=Math.max(GD.cfg.synced||0,ru);GD.cfg.syncedRev=Math.max(lsr,rr);if(rm)GD.cfg.syncedMod=rm;gsave();return'same'}
- if(remoteChanged&&localChanged){
-  let rb=null,rbTxt='';
-  try{rbTxt=await api.get(main.id);rb=JSON.parse(rbTxt);if(JSON.stringify(rb,_sFilt)===JSON.stringify(S,_sFilt)){S.rev=Math.max(lr,rr,+rb.rev||0);LASTJ='';save();setDirty(0);GD.cfg.synced=Math.max(ru,S.upd||0);GD.cfg.syncedRev=S.rev;GD.cfg.syncedMod=rm;GD.cfg.rc=(S.tx||[]).length;gsave();return'same'}}catch(e){}
-  if(!rb||!rb.acc){await gPush(api,files,main);return'up'}
-  if(emptyGuard(rb)){await gPull(api,main,rbTxt);return'down'}
-  locSavePrev(S);
-  S=gSmartMerge(S,rb);
-  S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});
-  LASTJ='';save();
-  await gPush(api,files,main,rbTxt);
-  return'up';
- }
- if(remoteChanged){
-  let rbTxt='';try{rbTxt=await api.get(main.id)}catch(e){}
-  if(rbTxt&&emptyGuard(JSON.parse(rbTxt))){await gPull(api,main,rbTxt);return'down'}
-  if(isDirty()){ // local work exists: merge instead of overwrite
-   try{const rb=JSON.parse(rbTxt||await api.get(main.id));if(rb&&rb.acc){locSavePrev(S);S=gSmartMerge(S,rb);S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});LASTJ='';save();await gPush(api,files,main,rbTxt);return'up'}}catch(e){}
-  }
-  await gPull(api,main);return'down'
- }
- if(localChanged){await gPush(api,files,main);return'up'}
- return'same';
-};
-function emptyGuard(rb){
- if(!rb||!rb.acc)return false;
- const lc=(S.tx||[]).length,rc=(rb.tx||[]).length;
- if(rc<=0)return false;
- if(lc===0)return true;
- if(lc*2<rc&&!isDirty())return true;
- return false;
-}
-const _gPush0=gPush;
-gPush=async function(api,files,main,snapRemote){
- const r=await _gPush0(api,files,main,snapRemote);
- setDirty(0);GD.cfg.rc=(S.tx||[]).length;gsave();
- return r;
-};
-const _gPull0=gPull;
-gPull=async function(api,main,preData){
- const r=await _gPull0(api,main,preData);
- try{S.tx=(S.tx||[]).filter(x=>!(S.delUids||[]).includes(txKey(x)))}catch(e){}
- setDirty(0);GD.cfg.rc=(S.tx||[]).length;gsave();
- return r;
-};
-var BADGE_T=null,BADGE_W=null,BADGE_D=null;
-function badgeEl(){let e=document.getElementById('syb');if(!e){e=document.createElement('div');e.id='syb';document.body.appendChild(e)}return e}
-function syncBadgeOff(){const e=badgeEl();e.className='';e.onclick=null;clearTimeout(BADGE_T);clearTimeout(BADGE_W)}
-function syncBadge(on,msg){
- const e=badgeEl();clearTimeout(BADGE_T);clearTimeout(BADGE_W);
- if(!on){syncBadgeOff();return}
- e.textContent=msg||'☁️ بيزامن…';
- e.className='on'+(msg?' err':'');
- e.onclick=msg?function(){syncBadgeOff();GD.bg=0;gSync(true)}:null;
- if(msg){BADGE_T=setTimeout(function(){const x=badgeEl();if(x.className.indexOf('err')>=0)x.className=''},9000)}
- else{BADGE_W=setTimeout(function(){const x=badgeEl();if(x.className==='on')syncBadge(1,'المزامنة واخدة وقت — اضغط للمحاولة')},8000)}
-}
-function syncBegin(){
- clearTimeout(BADGE_D);clearTimeout(BADGE_W);
- BADGE_D=setTimeout(function(){const e=badgeEl();if(e.className.indexOf('err')>=0)return;e.textContent='☁️ بيزامن…';e.className='on';e.onclick=null},1200);
- BADGE_W=setTimeout(function(){const e=badgeEl();if(e.className==='on')syncBadge(1,'المزامنة واخدة وقت — اضغط للمحاولة')},8000);
-}
-function syncEnd(){clearTimeout(BADGE_D);clearTimeout(BADGE_W);const e=badgeEl();if(e.className.indexOf('err')<0)syncBadgeOff()}
-function syncNotice(msg){GD.bg=1;syncBadge(1,msg)}
-const _gSync0=gSync;
-gSync=async function(manual){
- syncBegin();
- try{return await _gSync0(manual)}
- finally{syncEnd();GD.bg=0;if(GD.cfg.conn)iconsSync(API).catch(function(){})}
-};
-function lkOrNotice(msg){if(GD.bg)return syncNotice(msg);lkSet(true,msg)}
+try{const _mn=ensureTxMig();if(_mn){S.rev=(+S.rev||0)+1;S.upd=Date.now();LASTJ='';save()}}catch(e){try{console.error('migTx',e)}catch(_){}}
 gateShow();
-migUids();migIcons();
-if(!netLockCheck()&&GD.cfg.conn){gLoad().catch(()=>{});gSet('auth');GD.bg=1;gSync(false)}
-setInterval(()=>{if(!netLockCheck()&&GD.cfg.conn&&!GD.busy&&!document.hidden&&$('sh').className!='on'&&GD.tok&&Date.now()<GD.exp-60000)gSync(false)},240000);
+if(!netOff()&&GD.cfg.conn){gLoad().catch(()=>{});gSet('sync');gSync(false)}
+setInterval(()=>{if(!netOff()&&GD.cfg.conn&&!GD.busy&&!document.hidden&&$('sh').className!='on'&&GD.tok&&Date.now()<GD.exp-60000)gSync(false)},240000);
 if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <script>
