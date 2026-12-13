@@ -240,6 +240,10 @@ nav img,.nvp img{width:26px;height:26px;border-radius:7px;object-fit:cover}
 .op .opn{font-size:16px!important;font-weight:900!important}
 .op .opa{font-size:22px!important;font-weight:900!important}
 
+
+#syb{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:99998;display:none;background:#151b1d;border:1px solid #2d3a3d;color:#93a7a6;font-size:11.5px;font-weight:700;padding:3px 11px;border-radius:20px;box-shadow:0 4px 14px #0008}
+#syb.on{display:block}
+#syb.err{color:#ffbe50;border-color:#7a5c1f;cursor:pointer}
 </style>
 <style>/* تعديل 41 */
 .pn:has(.qx){background:#0a0d0f}.qx .qbox{background:#0f1417;border:1px solid #1d272b}.qx .qa,.qx .qcm span,.qx .qkp span,.qx .qg{background:#11181b;border:1px solid #1d272b}.qx .qa.on{border-color:var(--p);background:#0f2a2d}.qx .qcm span.on{background:var(--p);border-color:var(--p);color:#04181a}
@@ -730,7 +734,7 @@ const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
 const ymd=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let LASTJ='',LASTSIG='',LASTW=null,GST='off';const gIc=()=>({off:'☁️',ok:'☁️✓',sync:'🔄',auth:'☁️⚠️',err:'☁️❌'})[GST]||'☁️';
 const _sFilt=(k,v)=>(k=='upd'||k=='rev'||k=='dev'||k=='hide'||k=='dis'||k=='expM'||k=='lastBk')?undefined:v;
-const save=()=>{try{const j=JSON.stringify(S,_sFilt);if(j!==LASTJ){const f=LASTJ==='';LASTJ=j;if(!f){S.upd=Date.now();S.rev=(+S.rev||0)+1;if(window.GD&&GD.cfg&&GD.cfg.dev)S.dev=GD.cfg.dev;if(window.cloudDirty)cloudDirty()}}const sg=S.hide+'|'+S.expM+'|'+S.lastBk+'|'+S.dev+'|'+S.upd+'|'+S.rev+'|'+JSON.stringify(S.dis||{});if(j!==LASTW||sg!==LASTSIG){LASTW=j;LASTSIG=sg;localStorage.setItem('db1',JSON.stringify(S))}}catch(e){}};
+const save=()=>{try{const j=JSON.stringify(S,_sFilt);if(j!==LASTJ){LASTJ=j;S.upd=Date.now();S.rev=(+S.rev||0)+1;if(window.GD&&GD.cfg&&GD.cfg.dev)S.dev=GD.cfg.dev;try{localStorage.setItem('dirty','1')}catch(e){}if(window.cloudDirty)cloudDirty()}const sg=S.hide+'|'+S.expM+'|'+S.lastBk+'|'+S.dev+'|'+S.upd+'|'+S.rev+'|'+JSON.stringify(S.dis||{});if(j!==LASTW||sg!==LASTSIG){LASTW=j;LASTSIG=sg;localStorage.setItem('db1',JSON.stringify(S))}}catch(e){}};
 const sum=f=>S.acc.filter(f).reduce((s,a)=>s+a.bal,0);
 const prof=(sec,pre)=>S.tx.filter(x=>x.s==sec&&(!pre||x.d.startsWith(pre))).reduce((s,x)=>s+(x.p||0),0);
 const used=(w,pre)=>{let u=S.tx.filter(x=>x.t==w.id&&x.k!='adj'&&x.d.startsWith(pre)).reduce((s,x)=>s+x.b,0);
@@ -2161,7 +2165,7 @@ async function syncCore(api){const files=await api.list(),main=files.find(f=>f.n
  return'same'}
 async function gSync(manual){if(netLockCheck())return;if(!GD.cfg.cid||!GD.cfg.conn)return;if(GD.busy){GD.again=1;return}GD.lastChk=Date.now();GD.busy=1;gSet('sync');
  try{try{await gTok(manual)}catch(e){if(String(e&&e.message)=='auth'&&!manual&&Date.now()-(GD.silentAt||0)>60000){GD.silentAt=Date.now();await gTok(true)}else throw e}let r;for(let i=0;;i++){try{r=await syncCore(API);break}catch(e){if(String(e&&e.message)=='stale'&&i<3)continue;throw e}}if(r=='cancel'){gSet('auth');lkSet(true,'المزامنة اتلغت. اضغط حاول تاني.');if(manual)toast('تم الإغلاق بدون أي تغيير');return}GD.lastOk=Date.now();GD.cfg.last=Date.now();gsave();gSet('ok');lkSet(false);if(manual)toast(r=='up'?'✓ تم رفع النسخة':r=='down'?'✓ تم تحميل نسخة الدرايف':'✓ كل شيء متزامن')}
- catch(e){let m=String(e&&e.message||e);if(/\b401\b/.test(m)){gTokClr();m='auth'}lkSet(true,m=='auth'||/popup/.test(m)?'محتاج دخول جوجل (مرة واحدة). اضغط في أي مكان.':'تعذرت المزامنة مع الدرايف ('+m.slice(0,40)+'). اضغط حاول تاني.');if(m=='auth'){gSet('auth');gArm()}else if(/popup/.test(m)){gSet('auth');GD.noArm=Date.now()+180000;if(!GD.fromTap&&manual)toast('اسمح بالنوافذ المنبثقة للموقع ثم اضغط ☁️ تاني')}else{gSet('err');if(manual&&!GD.fromTap)toast('تعذرت المزامنة: '+m.slice(0,60))}}finally{GD.busy=0;GD.fromTap=0;if(GD.again){GD.again=0;setTimeout(()=>gSync(false),300)}}}
+ catch(e){let m=String(e&&e.message||e);if(/\b401\b/.test(m)){gTokClr();m='auth'}lkOrNotice(m=='auth'||/popup/.test(m)?'محتاج دخول جوجل (مرة واحدة). اضغط في أي مكان.':'تعذرت المزامنة مع الدرايف ('+m.slice(0,40)+'). اضغط حاول تاني.');if(m=='auth'){gSet('auth');gArm()}else if(/popup/.test(m)){gSet('auth');GD.noArm=Date.now()+180000;if(!GD.fromTap&&manual)toast('اسمح بالنوافذ المنبثقة للموقع ثم اضغط ☁️ تاني')}else{gSet('err');if(manual&&!GD.fromTap)toast('تعذرت المزامنة: '+m.slice(0,60))}}finally{GD.busy=0;GD.fromTap=0;if(GD.again){GD.again=0;setTimeout(()=>gSync(false),300)}}}
 function gArm(){if(GD.armed||Date.now()<(GD.noArm||0))return;GD.armed=1;document.addEventListener('click',e=>{GD.armed=0;if(GD.busy||(e&&e.target&&e.target.closest&&e.target.closest('#lk')))return;GD.fromTap=1;gSync(true)},{once:true,capture:true})}
 function cloudDirty(){if(netLockCheck())return;if(!GD.cfg.conn)return;clearTimeout(GD.t);GD.t=setTimeout(()=>gSync(false),2000)}
 function gQuickCheck(force){if(netLockCheck())return;if(!GD.cfg.conn||!GD.cfg.cid||GD.busy||document.hidden)return;if(!GD.tok||Date.now()>=GD.exp-60000)return;const now=Date.now(),gap=force?2000:6000;if(now-(GD.lastChk||0)<gap)return;GD.lastChk=now;gSync(false)}
@@ -2228,8 +2232,158 @@ if(!GD.cfg.cid&&GCID){GD.cfg.cid=GCID;gsave()}
 function gateShow(){const g=document.getElementById('gate');if(!g)return;const need=location.protocol=='https:'&&!GD.cfg.conn;g.classList.toggle('on',need);const i=document.getElementById('gcid0');if(i)i.style.display=GD.cfg.cid?'none':''}
 async function gateLogin(){const e=document.getElementById('gerr'),i=document.getElementById('gcid0');e.textContent='';if(i&&i.value.trim())GD.cfg.cid=i.value.trim();if(!GD.cfg.cid){e.textContent='اكتب الـ Client ID أولًا';if(i)i.style.display='';return}gsave();
  try{await gTok(true,'select_account');GD.cfg.conn=1;gsave();gateShow();await gSync(true)}catch(x){e.textContent='تعذر تسجيل الدخول: '+String((x&&x.message)||x).slice(0,80)}}
+/* ===== v69: معرّف فريد + دمج اتحاد + فتح فوري ===== */
+function newUID(){try{return Date.now().toString(36)+'-'+crypto.randomUUID()}catch(e){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10)}}
+function h36(s){let x=5381;for(let i=0;i<s.length;i++){x=((x<<5)+x+s.charCodeAt(i))>>>0}return x.toString(36)}
+function DEV_ID(){try{let d=localStorage.getItem('devid');if(!d){d='d'+Math.random().toString(36).slice(2,10);localStorage.setItem('devid',d)}return d}catch(e){return 'd0'}}
+function isDirty(){try{return localStorage.getItem('dirty')==='1'}catch(e){return false}}
+function setDirty(v){try{if(v)localStorage.setItem('dirty','1');else localStorage.removeItem('dirty')}catch(e){}}
+function lsBak(k){try{localStorage.setItem(k,JSON.stringify(S))}catch(e){}}
+function txStamp(x){return String(x.updatedAt||'')+'|'+String(x.rev||0).padStart(8,'0')+'|'+String(x.deviceId||'')}
+function newerX(a,b){const ka=txStamp(a),kb=txStamp(b);if(ka!==kb)return ka>kb;return String(txKey(a))>String(txKey(b))}
+function migUids(){
+ if(S.mig==='u69')return;
+ lsBak('db_migbak');
+ const g={};
+ (S.tx||[]).forEach(x=>{if(x.uid)return;const k=[x.k||'',x.d||'',x.ts||0,x.a||0,x.b||0,x.f||0,x.t||0,String(x.n||'').trim()].join('|');(g[k]=g[k]||[]).push(x)});
+ Object.keys(g).forEach(k=>{const L=g[k];L.sort((a,b)=>(a.ts||0)-(b.ts||0)||(a.id||0)-(b.id||0));L.forEach((x,i)=>{x.uid='h'+h36(k+'#'+i)})});
+ const now=new Date().toISOString();
+ (S.tx||[]).forEach(x=>{if(!x.uid)x.uid=newUID();if(!x.createdAt)x.createdAt=new Date(x.ts||Date.now()).toISOString();if(!x.updatedAt)x.updatedAt=new Date(x.ts||Date.now()).toISOString();if(x.rev==null)x.rev=1;if(x.deviceId==null)x.deviceId=''});
+ S.mig='u69';S.rev=(+S.rev||0)+1;LASTJ='';save();setDirty(1);
+}
+const _addTx0=addTx;
+addTx=function(o){
+ o.uid=(o.uid&&!(S.delUids||[]).includes(o.uid))?o.uid:newUID();
+ o.createdAt=o.createdAt||new Date(o.ts||Date.now()).toISOString();
+ o.updatedAt=new Date().toISOString();
+ o.rev=(o.rev||0)+1;o.deviceId=DEV_ID();
+ return _addTx0(o);
+};
+gSmartMerge=function(loc,rem){
+ lsBak('db_syncbak');
+ const M=JSON.parse(JSON.stringify(loc));
+ const delSet=new Set([...(loc.delUids||[]),...(rem.delUids||[])]);
+ M.delUids=Array.from(delSet).slice(-8000);
+ migAccUid(M);migAccUid(rem);
+ const delAccSet=new Set([...(loc.delAccUids||[]),...(rem.delAccUids||[])]);
+ M.delAccUids=Array.from(delAccSet).slice(-2000);
+ M.acc=(M.acc||[]).filter(a=>!delAccSet.has(a.uid||('acc_l_'+a.id)));
+ const accMap={},accUidMap={};M.acc.forEach(a=>{accMap[a.id]=a;accUidMap[a.uid]=a});
+ (rem.acc||[]).forEach(ra=>{const u=ra.uid||('acc_l_'+ra.id);if(delAccSet.has(u))return;
+  if(!accUidMap[u]&&!accMap[ra.id]){const c=JSON.parse(JSON.stringify(ra));c.uid=u;M.acc.push(c);accMap[c.id]=c;accUidMap[u]=c}});
+ ['sett','short','att','prods','trash'].forEach(key=>{
+  const arr=M[key]||[],ids=new Set(arr.map(x=>x.id+'|'+(x.ts||x.s||x.at||0)));
+  (rem[key]||[]).forEach(item=>{const ik=item.id+'|'+(item.ts||item.s||item.at||0);if(!ids.has(ik)){arr.push(JSON.parse(JSON.stringify(item)));ids.add(ik)}});
+  M[key]=arr;
+ });
+ const prodMap={};(M.prods||[]).forEach(p=>prodMap[p.id]=p);
+ const revBal=(x,s)=>{if(!x)return;if(x.f&&accMap[x.f])accMap[x.f].bal+=s*(x.a||0);if(x.t&&accMap[x.t])accMap[x.t].bal-=s*(x.b||0);if(x.k=='sale'&&x.pid&&prodMap[x.pid]&&prodMap[x.pid].stock!=null)prodMap[x.pid].stock+=s*(x.ret?-1:1)};
+ let next=Math.max(M.seq||2,rem.seq||2);
+ (M.tx||[]).forEach(x=>{if(+x.id>=next)next=+x.id+1});(rem.tx||[]).forEach(x=>{if(+x.id>=next)next=+x.id+1});
+ const used=new Set(),map=new Map();
+ M.tx=(M.tx||[]).filter(lx=>{
+  const k=txKey(lx);
+  if(delSet.has(k)){revBal(lx,1);return false}
+  const ex=map.get(k);
+  if(ex){if(newerX(lx,ex)){revBal(ex,1);map.set(k,lx);return false}revBal(lx,1);return false}
+  map.set(k,lx);used.add(lx.id);return true;
+ });
+ (rem.tx||[]).forEach(rx=>{
+  const k=txKey(rx);if(delSet.has(k))return;
+  const ex=map.get(k);
+  if(ex){
+   if(newerX(rx,ex)){
+    revBal(ex,1);
+    const keepId=ex.id;
+    Object.assign(ex,JSON.parse(JSON.stringify(rx)));
+    ex.id=keepId;
+    revBal(ex,-1);
+   }
+   return;
+  }
+  const c=JSON.parse(JSON.stringify(rx));
+  if(c.id==null||used.has(c.id))c.id=next++;
+  used.add(c.id);M.tx.push(c);map.set(k,c);revBal(c,-1);
+ });
+ M.seq=Math.max(next,M.seq||2,rem.seq||2);
+ M.expFix={shop:[...new Set([...((M.expFix||{}).shop||[]),...((rem.expFix||{}).shop||[])] )],me:[...new Set([...((M.expFix||{}).me||[]),...((rem.expFix||{}).me||[])] )]};
+ M.rev=Math.max(+loc.rev||0,+rem.rev||0)+1;
+ M.dev=GD.cfg.dev||'';
+ M.upd=Date.now();
+ return M;
+};
+async function gPickMain(api){
+ const files=await api.list(),L=files.filter(f=>f.name=='ledger.json');
+ if(!L.length)return{files:files,main:null};
+ L.sort((a,b)=>String(b.modifiedTime||'').localeCompare(String(a.modifiedTime||''))||(gUpd(b)-gUpd(a)));
+ return{files:files,main:L[0]};
+}
+syncCore=async function(api){
+ const P=await gPickMain(api),files=P.files,main=P.main;
+ const lr=+S.rev||0,lsr=+GD.cfg.syncedRev||0,lsm=GD.cfg.syncedMod||'';
+ if(!main){await gPush(api,files,null);return'up'}
+ const ru=gUpd(main),rr=gRev(main),rm=main.modifiedTime||'';
+ const localChanged=isDirty()||(lr>lsr);
+ const remoteChanged=lsm?(rm!==lsm):(rr>lsr||ru>lsr||ru>0&&!lsm);
+ if(!localChanged&&!remoteChanged){GD.cfg.synced=Math.max(GD.cfg.synced||0,ru);GD.cfg.syncedRev=Math.max(lsr,rr);if(rm)GD.cfg.syncedMod=rm;gsave();return'same'}
+ if(remoteChanged&&localChanged){
+  let rb=null,rbTxt='';
+  try{rbTxt=await api.get(main.id);rb=JSON.parse(rbTxt);if(JSON.stringify(rb,_sFilt)===JSON.stringify(S,_sFilt)){S.rev=Math.max(lr,rr,+rb.rev||0);LASTJ='';save();setDirty(0);GD.cfg.synced=Math.max(ru,S.upd||0);GD.cfg.syncedRev=S.rev;GD.cfg.syncedMod=rm;GD.cfg.rc=(S.tx||[]).length;gsave();return'same'}}catch(e){}
+  if(!rb||!rb.acc){await gPush(api,files,main);return'up'}
+  if(emptyGuard(rb)){await gPull(api,main,rbTxt);return'down'}
+  locSavePrev(S);
+  S=gSmartMerge(S,rb);
+  S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});
+  LASTJ='';save();
+  await gPush(api,files,main,rbTxt);
+  return'up';
+ }
+ if(remoteChanged){
+  let rbTxt='';try{rbTxt=await api.get(main.id)}catch(e){}
+  if(rbTxt&&emptyGuard(JSON.parse(rbTxt))){await gPull(api,main,rbTxt);return'down'}
+  if(isDirty()){ // local work exists: merge instead of overwrite
+   try{const rb=JSON.parse(rbTxt||await api.get(main.id));if(rb&&rb.acc){locSavePrev(S);S=gSmartMerge(S,rb);S.set=Object.assign({cr:1.5,cs:1,ci:1},S.set||{});LASTJ='';save();await gPush(api,files,main,rbTxt);return'up'}}catch(e){}
+  }
+  await gPull(api,main);return'down'
+ }
+ if(localChanged){await gPush(api,files,main);return'up'}
+ return'same';
+};
+function emptyGuard(rb){
+ if(!rb||!rb.acc)return false;
+ const lc=(S.tx||[]).length,rc=(rb.tx||[]).length;
+ if(rc<=0)return false;
+ if(lc===0)return true;
+ if(lc*2<rc&&!isDirty())return true;
+ return false;
+}
+const _gPush0=gPush;
+gPush=async function(api,files,main,snapRemote){
+ const r=await _gPush0(api,files,main,snapRemote);
+ setDirty(0);GD.cfg.rc=(S.tx||[]).length;gsave();
+ return r;
+};
+const _gPull0=gPull;
+gPull=async function(api,main,preData){
+ const r=await _gPull0(api,main,preData);
+ try{S.tx=(S.tx||[]).filter(x=>!(S.delUids||[]).includes(txKey(x)))}catch(e){}
+ setDirty(0);GD.cfg.rc=(S.tx||[]).length;gsave();
+ return r;
+};
+function syncBadge(on,msg){
+ let e=document.getElementById('syb');
+ if(!e){e=document.createElement('div');e.id='syb';document.body.appendChild(e)}
+ if(!on){e.className='';e.onclick=null;return}
+ e.textContent=msg||'☁️ بيزامن…';
+ e.className='on'+(msg?' err':'');
+ e.onclick=msg?function(){e.className='';GD.bg=0;gSync(true)}:null;
+ if(msg)setTimeout(function(){if(e)e.className=''},9000);
+}
+function syncNotice(msg){GD.bg=1;syncBadge(1,msg)}
+function lkOrNotice(msg){if(GD.bg)return syncNotice(msg);lkSet(true,msg)}
 gateShow();
-if(!netLockCheck()&&GD.cfg.conn){gLoad().catch(()=>{});gSet('auth');lkSet(true);gSync(false)}
+migUids();
+if(!netLockCheck()&&GD.cfg.conn){gLoad().catch(()=>{});gSet('auth');GD.bg=1;syncBadge(1);gSync(false)}
 setInterval(()=>{if(!netLockCheck()&&GD.cfg.conn&&!GD.busy&&!document.hidden&&$('sh').className!='on'&&GD.tok&&Date.now()<GD.exp-60000)gSync(false)},240000);
 if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
