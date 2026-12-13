@@ -731,7 +731,7 @@ const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US');
 const ymd=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let LASTJ='',LASTSIG='',LASTW=null,GST='off';const gIc=()=>({off:'☁️',ok:'☁️✓',sync:'🔄',auth:'☁️⚠️',err:'☁️❌'})[GST]||'☁️';
 const _sFilt=(k,v)=>(k=='upd'||k=='rev'||k=='dev'||k=='hide'||k=='dis'||k=='expM'||k=='lastBk')?undefined:v;
-const save=()=>{try{const j=JSON.stringify(S,_sFilt);if(j!==LASTJ){const f=LASTJ==='';LASTJ=j;if(!f){S.upd=Date.now();S.rev=(+S.rev||0)+1;if(window.GD&&GD.cfg&&GD.cfg.dev)S.dev=GD.cfg.dev}}const sg=S.hide+'|'+S.expM+'|'+S.lastBk+'|'+S.dev+'|'+S.upd+'|'+S.rev+'|'+JSON.stringify(S.dis||{});if(j!==LASTW||sg!==LASTSIG){LASTW=j;LASTSIG=sg;localStorage.setItem('db1',JSON.stringify(S))}}catch(e){}};
+const save=()=>{try{const j=JSON.stringify(S,_sFilt);if(j!==LASTJ){const f=LASTJ==='';LASTJ=j;if(!f){S.upd=Date.now();S.rev=(+S.rev||0)+1;if(window.GD&&GD.cfg&&GD.cfg.dev)S.dev=GD.cfg.dev}}const sg=S.hide+'|'+S.expM+'|'+S.lastBk+'|'+S.dev+'|'+S.upd+'|'+S.rev+'|'+JSON.stringify(S.dis||{});if(j!==LASTW||sg!==LASTSIG){LASTW=j;LASTSIG=sg;dbWrite()}}catch(e){}};
 const sum=f=>S.acc.filter(f).reduce((s,a)=>s+a.bal,0);
 const prof=(sec,pre)=>S.tx.filter(x=>x.s==sec&&(!pre||x.d.startsWith(pre))).reduce((s,x)=>s+(x.p||0),0);
 const used=(w,pre)=>{let u=S.tx.filter(x=>x.t==w.id&&x.k!='adj'&&x.d.startsWith(pre)).reduce((s,x)=>s+x.b,0);
@@ -782,7 +782,12 @@ function txStampNew(o){const now=isoNow(),z=edTake(o);
  else if(o.uid&&!txIsDead(o.uid)){o.createdAt=o.createdAt||now;o.rev=(+o.rev||0)+1}
  else{o.uid=newUid();o.createdAt=now;o.rev=1}
  o.updatedAt=now;o.deviceId=devId();o.deleted=false}
-function bkLocal(tag,force){try{const now=Date.now();if(!force&&now-(+localStorage.getItem('db_pre_sync_at')||0)<300000)return;localStorage.setItem('db_pre_sync',JSON.stringify({at:now,tag:tag,data:S}));localStorage.setItem('db_pre_sync_at',String(now))}catch(e){}}
+function lsUsed(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}return n}
+function bkLocal(tag,force){try{const now=Date.now();if(!force&&now-(+localStorage.getItem('db_pre_sync_at')||0)<300000)return;const lite=JSON.stringify({at:now,tag:tag,data:S},(k,v)=>(k=='img'&&typeof v=='string'&&v.length>200)?undefined:v);if(lsUsed()+lite.length>3000000)return;localStorage.setItem('db_pre_sync',lite);localStorage.setItem('db_pre_sync_at',String(now))}catch(e){}}
+/* كتابة النسخة الرئيسية: لو المساحة ممتلئة بيمسح النسخ الاحتياطية الإضافية ويعيد، ولو لسه فاشل يحذّر بدل ما يفشل بصمت */
+function dbWrite(){const str=JSON.stringify(S);try{localStorage.setItem('db1',str);return}catch(q){}
+ for(const ks of [['db_pre_sync','db_pre_sync_at','db_before_imp','db_before_restore'],['db_prev']]){ks.forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});try{localStorage.setItem('db1',str);return}catch(q){}}
+ LASTW=null;LASTSIG='';if(!window._qw){window._qw=1;try{toast('⚠️ مساحة التخزين على الجهاز ممتلئة — التعديلات مش بتتحفظ محليًا. اعمل مزامنة وبلّغني')}catch(_){}}}
 function gGuardDecide(ln,rn){return (rn>0&&ln===0)||(rn>=4&&ln<rn/2)}
 /*V30-END*/
 function addTx(o){const pb={};[o.f,o.t].forEach(i=>{if(i&&A(i))pb[i]=A(i).bal});o.id=S.seq++;txStampNew(o);if(window.cloudDirty)cloudDirty(1);o.ts=o.ts||Date.now();o.d=o.d||ymd();o.a=o.a||0;o.b=o.b||0;o.p=o.p||0;if(o.f&&A(o.f))o.fb=r2(A(o.f).bal);if(o.t&&A(o.t))o.tb=r2(A(o.t).bal);S.tx.unshift(o);if(o.k!='set'){[o.f,o.t].forEach(i=>{if(i&&A(i))delete A(i).sv})}
@@ -2276,7 +2281,24 @@ async function gVers(){try{await gTok(true);const all=await API.list(),main=all.
  sheet('🕘 النسخ والاستعادة',locBkHtml()+revH+perH)}catch(e){sheet('🕘 النسخ والاستعادة',locBkHtml()+'<div class=alert>تعذر الاتصال بالدرايف: '+esc((e.message||e).toString().slice(0,60))+'</div>')}}
 function gRestore(id){askPin(async()=>{if(!confirm('استعادة هذه النسخة مكان البيانات الحالية؟ (هتتحفظ نسخة محلية قبلها)'))return;try{await gTok(true);const d=JSON.parse(await API.get(id));gApplyData(d)}catch(e){toast('تعذرت الاستعادة: '+(e.message||e).toString().slice(0,60))}})}
 function gRestoreRev(fid,rid){askPin(async()=>{if(!confirm('استعادة هذا التعديل من سجل جوجل درايف مكان البيانات الحالية؟'))return;try{await gTok(true);const d=JSON.parse(await API.getRev(fid,rid));gApplyData(d)}catch(e){toast('تعذرت الاستعادة: '+(e.message||e).toString().slice(0,60))}})}
-function diagHtml(){try{const t=S.tx||[],w=t.filter(x=>x.uid).length,d=(S.txDel||[]).length,l=GD.cfg.last?new Date(GD.cfg.last).toLocaleString('ar-EG'):'—';return `<div style="font-size:12px;color:var(--mu);line-height:1.8;margin:8px 0;padding:8px 10px;border:1px dashed var(--ln);border-radius:10px">🩺 العمليات: <b>${t.length}</b> • بمعرّف: <b>${w}</b> • محذوفة محفوظة: <b>${d}</b><br>آخر مزامنة: ${l}<br>الجهاز: <span style="direction:ltr;display:inline-block">${esc(devId())}</span></div>`}catch(e){return ''}}
+function diagHtml(){try{const t=S.tx||[],w=t.filter(x=>x.uid).length,d=(S.txDel||[]).length,l=GD.cfg.last?new Date(GD.cfg.last).toLocaleString('ar-EG'):'—';return `<div style="font-size:12px;color:var(--mu);line-height:1.8;margin:8px 0;padding:8px 10px;border:1px dashed var(--ln);border-radius:10px">🩺 الحسابات: <b>${(S.acc||[]).length}</b> • بصورة: <b>${(S.acc||[]).filter(a=>safeImg(a.img)).length}</b> • تخزين الجهاز: <b>${Math.round(lsUsed()/1000)}</b> ألف حرف من ~5000<br>العمليات: <b>${t.length}</b> • بمعرّف: <b>${w}</b> • محذوفة محفوظة: <b>${d}</b><br>آخر مزامنة: ${l}<br>الجهاز: <span style="direction:ltr;display:inline-block">${esc(devId())}</span></div><button class="btn g" onclick="askPin(()=>imgRecover())">🖼️ استرجاع الصور المفقودة من النسخ</button>`}catch(e){return ''}}
+
+async function imgRecover(){
+ const srcs=[];
+ ['db_prev','db_rescue','db_before_imp','db_before_restore'].forEach(k=>{try{const d=JSON.parse(localStorage.getItem(k)||'null');if(d&&Array.isArray(d.acc))srcs.push([k,d])}catch(e){}});
+ let driveErr='';
+ if(GD.cfg.conn&&!netOff()){try{await gTok(true);const files=await API.list();for(const f of files.slice(0,8)){try{const d=JSON.parse(await API.get(f.id));if(d&&Array.isArray(d.acc))srcs.push(['drive:'+f.name,d])}catch(e){}}}catch(e){driveErr=String(e&&e.message||e).slice(0,40)}}
+ let n=0;
+ const key=a=>a.uid||('acc_l_'+a.id);
+ srcs.forEach(([nm,d])=>{
+  const byU=new Map(),byId=new Map();(d.acc||[]).forEach(a=>{if(safeImg(a.img)){byU.set(key(a),a.img);byId.set(String(a.id)+'|'+a.name,a.img)}});
+  (S.acc||[]).forEach(a=>{if(safeImg(a.img))return;const im=byU.get(key(a))||byId.get(String(a.id)+'|'+a.name);if(im){a.img=im;n++}});
+  const pm=new Map();(d.prods||[]).forEach(p=>{if(safeImg(p.img))pm.set(p.id,p.img)});
+  (S.prods||[]).forEach(p=>{if(safeImg(p.img))return;const im=pm.get(p.id);if(im){p.img=im;n++}});
+  ['tyo','qb'].forEach(g=>{const o=d[g]||{};Object.keys(o).forEach(k=>{if(o[k]&&safeImg(o[k].img)&&S[g]&&S[g][k]&&!safeImg(S[g][k].img)){S[g][k].img=o[k].img;n++}})});
+ });
+ if(n){save();render();cloudDirty();toast('✓ اتسترجعت '+n+' صورة من '+srcs.length+' نسخة')}
+ else toast(srcs.length?'مفيش صور ناقصة ألاقيها في النسخ المتاحة'+(driveErr?' (الدرايف: '+driveErr+')':''):'مفيش نسخ متاحة للفحص')}
 function cloudUI(){const ok=location.protocol=='https:'||location.hostname=='localhost',c=GD.cfg,st={off:'غير متصل',ok:'متزامن ✓',sync:'جاري المزامنة...',auth:'محتاج تأكيد (اضغط أي مكان)',err:'تعذرت المزامنة / لا يوجد نت'}[GST];
  sheet('☁️ جوجل درايف · إصدار 30',(ok?'':'<div class=alert>⚠️ تسجيل الدخول بجوجل لا يعمل إلا لو التطبيق مفتوح من رابط https (بعد رفعه على الاستضافة). الآن مفتوح كملف.</div>')+
  diagHtml()+locBkHtml()+
